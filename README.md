@@ -1,23 +1,46 @@
 # TinHocPortal — Hệ thống hỗ trợ giảng dạy và học tập môn Tin học đại cương
 
 > **Đề tài:** BTL-20 · Học phần **Phát triển ứng dụng Web cơ bản (CSE122)**  
-> **Quy mô:** 50 trang HTML5 ngữ nghĩa · 4 vai trò (Khách, Sinh viên, Giảng viên, Quản trị viên) · 4 phương pháp truyền đạt kiến thức trực quan · Mock API (`db.json` + `LocalStorage`) · Responsive + Dark/Light Mode.
+> **Nhóm thực hiện:** `404_NOT_FOUND` (3 thành viên)  
+> **Quy mô:** 50 trang HTML5 ngữ nghĩa · 4 vai trò (Khách, Sinh viên, Giảng viên, Quản trị viên) · 4 phương pháp truyền đạt kiến thức trực quan · Mock API (`db.json` + `LocalStorage`) · Responsive (Desktop / Tablet / Mobile) + Dark/Light Mode.
 
-## 1. Giới thiệu sản phẩm
+---
+
+## 1. Thành viên nhóm `404_NOT_FOUND` & Phân công công việc
+
+| STT | Họ và tên | Mã vai trò | Phụ trách chính | Nhánh Git tiêu biểu |
+| :---: | --- | :---: | --- | --- |
+| 1 | **Ngô Sỹ Quyết** *(Nhóm trưởng)* | **SV3** | Khung điều hướng dùng chung (`index.html`, `js/ui.js`, `403.html`, `404.html`), phân hệ **Giảng viên** (`teacher-*`), Trò chuyện/Trợ giúp/Cài đặt (`chat.html`, `help.html`, `settings.html`), kiểm thử tự động (`tests/`), tích hợp & quản lý Git/Trello | `feature/sv3-shared-shell`, `feature/sv3-teacher-pages` |
+| 2 | **Phạm Hoàng Hải** | **SV1** | Design System CSS (`css/tokens.css`, `css/responsive.css`, Dark/Light Mode), phân hệ **Khách** (`visitor-*`), phân hệ **Sinh viên — Học tập & Mô phỏng phần mềm** (`student-dashboard.html`, `student-lesson-view.html`, `student-practice-do.html`, `simulator.js`) | `feature/sv1-design-tokens`, `feature/sv1-visitor-pages`, `feature/sv1-student-simulator` |
+| 3 | **Đỗ Thị Ngọc Ánh** | **SV2** | Cơ sở dữ liệu & Mock API (`db.json`, `js/api.js`, `js/auth.js`, `js/seed-data.js`), luồng **Xác thực** (`login.html`, `register.html`, `forgot-password.html`...), **Trắc nghiệm & Kết quả nộp bài** (`student-quiz.html`, `student-submission-result.html`) và phân hệ **Quản trị viên** (`admin-*`) | `feature/sv2-mock-api-db`, `feature/sv2-auth-quiz`, `feature/sv2-admin-pages` |
+
+---
+
+## 2. Liên kết tài nguyên dự án
+
+- **Mã nguồn (GitHub):** [quyetanthony/cse122-tinhocportal-404_NOT_FOUND](https://github.com/quyetanthony/cse122-tinhocportal-404_NOT_FOUND)
+- **Quản lý công việc (Trello):** [WEB-404_NOT_FOUND Board](https://trello.com/b/uMGLrElD/web-404-not-found)
+- **Thiết kế giao diện (Figma — Design System, Desktop 1440px, Tablet 768px, Mobile 390px):** [TinHocPortal — BTL-20 CSE122](https://www.figma.com/design/nRSg7v4UEAjIiiD2hm9WEZ)
+- **Sơ đồ trang & Luồng người dùng (FigJam):** [Sitemap & User Flow — TinHocPortal](https://www.figma.com/board/CqgxcDlG32SUztbl09LshJ)
+
+---
+
+## 3. Giới thiệu sản phẩm
 **TinHocPortal** giải quyết bài toán trình độ tin học không đồng đều của sinh viên đại học thông qua môi trường **mô phỏng thao tác phần mềm từng bước** (Microsoft Word, Excel, PowerPoint), hoạt ảnh hướng dẫn menu/phím tắt, trắc nghiệm nhanh kèm giải thích và sơ đồ tư duy chương trình học.
 
-## 2. Bốn phương pháp truyền đạt kiến thức trực quan (Mục 11)
+## 4. Bốn phương pháp truyền đạt kiến thức trực quan (Mục 11)
 1. **Mô phỏng thao tác phần mềm từng bước** (`student-practice-do.html`, `visitor-practice-preview.html`): Mock-up thanh Ribbon Word/Excel/PowerPoint bằng HTML/CSS/JS, vòng sáng hướng dẫn nút bấm, tick hoàn thành từng bước và kiểm tra kết quả.
-2. **Hoạt ảnh hướng dẫn menu & tổ hợp phím** (`student-lesson-view.html`): Trình phát Spotlight phóng to vùng menu kèm phím tắt động (`Ctrl+B`, `F4`, `Alt+=`, `Win+Shift+S`, `F5`).
+2. **Hoạt ảnh hướng dẫn menu & tổ hợp phím** (`student-lesson-view.html`): Trình phát Spotlight phóng to vùng menu kèm phím tắt động (`Ctrl+B`, `Ctrl+Alt+1`, `F4`, `Alt+=`, `Win+Shift+S`, `F5`).
 3. **Trắc nghiệm nhanh kèm giải thích** (`student-quiz.html`): Chấm điểm tức thì, đếm giờ, hiện giải thích chi tiết lý do đúng/sai và lưu lịch sử vào `quizAttempts`.
 4. **Sơ đồ tư duy chương trình học** (`student-dashboard.html`): Trực quan hóa 6 chương trọng tâm CSE122 (Windows, Word, Excel, PowerPoint, Mạng & An toàn thông tin, Tư duy thuật toán) theo nhánh tương tác.
 
-## 3. Tính năng AI nâng cao tùy chọn (Mục 12)
+## 5. Tính năng AI nâng cao tùy chọn (Mục 12)
 - **AI-1 Software Step Advisor** (`student-practice-do.html`, `chat.html`): Gợi ý chuỗi thao tác menu theo câu hỏi tự nhiên, có độ tin cậy, chế độ Chấp nhận/Bỏ qua và mô phỏng lỗi + Thử lại.
 - **AI-2 Practice Summarizer** (`student-practice-do.html`): Rút gọn bài thực hành thành checklist vi nhiệm vụ.
 - **AI-3 Weakness Detector** (`student-dashboard.html`): Phân tích `quizAttempts` & `submissions` để đề xuất chủ đề ưu tiên ôn tập.
 
-## 4. Hướng dẫn chạy dự án
+## 6. Hướng dẫn chạy dự án
+
 ### Cách 1: Mở trực tiếp (không cần cài đặt)
 Mở trực tiếp file `index.html` bằng Google Chrome/Edge. Dữ liệu được nạp sẵn từ `js/seed-data.js` (đồng bộ từ `db.json`) và lưu bền vững qua `LocalStorage`.
 
@@ -38,7 +61,8 @@ npm run api
 # Sau đó vào settings.html chọn chế độ "LocalStorage + Đồng bộ JSON Server"
 ```
 
-## 5. Tài khoản Demo nhanh (Mật khẩu: `Password123!`)
+## 7. Tài khoản Demo nhanh (Mật khẩu: `Password123!`)
+
 | Vai trò | Email | Trang đích |
 | --- | --- | --- |
 | Khách | *(Không cần đăng nhập)* | `visitor-course-overview.html` |
@@ -48,7 +72,13 @@ npm run api
 
 *(Bạn cũng có thể đổi vai trò tức thì bằng hộp chọn **Vai trò** ở góc trên bên phải mọi trang).*
 
-## 6. Cấu trúc thư mục
+## 8. Quy trình làm việc Git của nhóm
+- Nhánh phát hành chính thức: `main`
+- Nhánh tích hợp chung của cả nhóm: `dev`
+- Nhánh phát triển riêng theo thành viên & tác vụ: `feature/sv1-*`, `feature/sv2-*`, `feature/sv3-*`
+- Mọi thay đổi đều được đẩy lên nhánh `feature/...`, tạo **Pull Request** vào `dev` để thành viên khác kiểm tra (Review) trước khi hợp nhất (Merge).
+
+## 9. Cấu trúc thư mục
 - `*.html` (50 tệp): Toàn bộ 25 màn hình bắt buộc theo bảng kiểm kê BTL-20 và 25 màn hình nghiệp vụ/xác thực mở rộng.
 - `css/`: Hệ thống token màu sắc Sáng/Tối, layout, component, simulator, responsive.
 - `js/`: `api.js`, `auth.js`, `ui.js`, `ai-assistant.js`, `seed-data.js`, `main.js` và 9 module chức năng trong `js/modules/`.

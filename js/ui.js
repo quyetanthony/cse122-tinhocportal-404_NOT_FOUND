@@ -1,0 +1,521 @@
+/**
+ * TinHocPortal Shared UI Shell, Badges, Validation, Toasts & State Simulator
+ */
+(function () {
+  window.THP = window.THP || {};
+
+  const NAV_MENUS = {
+    visitor: [
+      {
+        title: "Khám phá Tin học đại cương",
+        items: [
+          { href: "index.html", icon: "🏠", label: "Trang chủ" },
+          { href: "visitor-course-overview.html", icon: "📚", label: "Tổng quan khóa học" },
+          { href: "visitor-practice-preview.html", icon: "💻", label: "Bài thực hành mẫu" },
+          { href: "visitor-topic-feedback.html", icon: "💡", label: "Góp ý chủ đề" },
+          { href: "visitor-software-catalog.html", icon: "🧩", label: "Danh mục phần mềm" },
+          { href: "visitor-shortcuts-guide.html", icon: "⌨️", label: "Tra cứu phím tắt" },
+        ],
+      },
+      {
+        title: "Tài khoản & Hỗ trợ",
+        items: [
+          { href: "login.html", icon: "🔐", label: "Đăng nhập" },
+          { href: "register.html", icon: "📝", label: "Đăng ký tài khoản" },
+          { href: "help.html", icon: "❓", label: "Trợ giúp & FAQ" },
+        ],
+      },
+    ],
+    student: [
+      {
+        title: "Học tập & Thực hành (SV)",
+        items: [
+          { href: "student-dashboard.html", icon: "🗺️", label: "Bảng điều khiển & Sơ đồ" },
+          { href: "student-courses.html", icon: "📖", label: "Chương trình học" },
+          { href: "student-lesson-view.html", icon: "🎬", label: "Xem bài giảng & Menu" },
+          { href: "student-practice-list.html", icon: "📂", label: "Kho bài thực hành" },
+          { href: "student-practice-do.html", icon: "🖥️", label: "Thực hành mô phỏng", badge: "Hot" },
+          { href: "student-quiz.html", icon: "⚡", label: "Trắc nghiệm nhanh" },
+          { href: "student-submission-result.html", icon: "📥", label: "Kết quả nộp bài" },
+        ],
+      },
+      {
+        title: "Tiến độ cá nhân",
+        items: [
+          { href: "student-quiz-history.html", icon: "📈", label: "Lịch sử trắc nghiệm" },
+          { href: "student-bookmarks.html", icon: "🔖", label: "Bài giảng đã lưu" },
+          { href: "student-certificates.html", icon: "🏆", label: "Huy hiệu & Chứng nhận" },
+          { href: "chat.html", icon: "🤖", label: "Hỏi đáp & AI Advisor" },
+        ],
+      },
+    ],
+    teacher: [
+      {
+        title: "Giảng dạy & Đánh giá (GV)",
+        items: [
+          { href: "teacher-dashboard.html", icon: "📊", label: "Bảng điều khiển GV" },
+          { href: "teacher-practice-manage.html", icon: "🛠️", label: "Quản lý thực hành" },
+          { href: "teacher-lesson-manage.html", icon: "✍️", label: "Soạn bài giảng" },
+          { href: "teacher-grading.html", icon: "✅", label: "Chấm bài nộp" },
+          { href: "teacher-analysis.html", icon: "📉", label: "Phân tích năng lực lớp" },
+        ],
+      },
+      {
+        title: "Lớp học & Ngân hàng đề",
+        items: [
+          { href: "teacher-quiz-manage.html", icon: "🗂️", label: "Ngân hàng trắc nghiệm" },
+          { href: "teacher-class-management.html", icon: "👥", label: "Quản lý lớp học phần" },
+          { href: "teacher-announcements.html", icon: "📢", label: "Thông báo lớp học" },
+          { href: "chat.html", icon: "💬", label: "Kênh hỏi đáp lớp" },
+        ],
+      },
+    ],
+    admin: [
+      {
+        title: "Quản trị hệ thống (Admin)",
+        items: [
+          { href: "admin-dashboard.html", icon: "🛡️", label: "Tổng quan hệ thống" },
+          { href: "admin-user-management.html", icon: "👤", label: "Quản lý người dùng" },
+          { href: "admin-curriculum-config.html", icon: "⚙️", label: "Cấu hình khóa học" },
+          { href: "admin-feedback-moderation.html", icon: "📬", label: "Duyệt góp ý chủ đề" },
+          { href: "admin-system-reports.html", icon: "📑", label: "Báo cáo & Xuất dữ liệu" },
+          { href: "admin-audit-logs.html", icon: "🧾", label: "Nhật ký & Sao lưu DB" },
+        ],
+      },
+      {
+        title: "Tiện ích dùng chung",
+        items: [
+          { href: "notifications.html", icon: "🔔", label: "Thông báo" },
+          { href: "settings.html", icon: "🎛️", label: "Cài đặt hệ thống" },
+        ],
+      },
+    ],
+  };
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
+    window.THP.api.setConfig({ theme: theme === "dark" ? "dark" : "light" });
+  }
+
+  function initTheme() {
+    const cfg = window.THP.api.getConfig();
+    document.documentElement.setAttribute("data-theme", cfg.theme === "dark" ? "dark" : "light");
+  }
+
+  function currentFile() {
+    const path = window.location.pathname.split("/").pop();
+    return path || "index.html";
+  }
+
+  function renderTopbar(isPublic) {
+    const user = window.THP.auth.getCurrentUser();
+    const role = window.THP.auth.getRole();
+    const notifs = window.THP.api.list("notifications");
+    const unread = notifs.filter((n) => !n.read).length;
+    const file = currentFile();
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+
+    const header = document.createElement("header");
+    header.className = "topbar";
+    header.innerHTML = `
+      <div class="topbar-left">
+        ${
+          !isPublic
+            ? `<button class="icon-btn mobile-menu-btn" id="thp-mobile-menu" aria-label="Mở menu điều hướng">☰</button>`
+            : ""
+        }
+        <a href="index.html" class="brand-logo" aria-label="TinHocPortal Trang chủ">
+          <span class="brand-mark">TH</span>
+          <span>
+            TinHocPortal
+            <span class="brand-sub">Tin học đại cương · CSE122</span>
+          </span>
+        </a>
+        ${
+          isPublic
+            ? `<nav class="public-nav" aria-label="Điều hướng chính">
+                <a href="index.html" class="${file === "index.html" ? "active" : ""}">Trang chủ</a>
+                <a href="visitor-course-overview.html" class="${file === "visitor-course-overview.html" ? "active" : ""}">Chương trình học</a>
+                <a href="visitor-practice-preview.html" class="${file === "visitor-practice-preview.html" ? "active" : ""}">Thực hành mẫu</a>
+                <a href="visitor-topic-feedback.html" class="${file === "visitor-topic-feedback.html" ? "active" : ""}">Góp ý chủ đề</a>
+                <a href="visitor-shortcuts-guide.html" class="${file === "visitor-shortcuts-guide.html" ? "active" : ""}">Phím tắt</a>
+                <a href="help.html" class="${file === "help.html" ? "active" : ""}">Trợ giúp</a>
+              </nav>`
+            : ""
+        }
+      </div>
+      <div class="topbar-right">
+        <label class="role-switcher" title="Chuyển nhanh vai trò demo">
+          <span>Vai trò:</span>
+          <select id="thp-role-select" aria-label="Chuyển vai trò trải nghiệm">
+            <option value="visitor" ${role === "visitor" ? "selected" : ""}>👤 Khách</option>
+            <option value="student" ${role === "student" ? "selected" : ""}>🎓 Sinh viên</option>
+            <option value="teacher" ${role === "teacher" ? "selected" : ""}>👨‍🏫 Giảng viên</option>
+            <option value="admin" ${role === "admin" ? "selected" : ""}>🛡️ Quản trị viên</option>
+          </select>
+        </label>
+        <button class="icon-btn" id="thp-theme-toggle" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng Tối">
+          ${isDark ? "☀️" : "🌙"}
+        </button>
+        <a href="notifications.html" class="icon-btn" title="Thông báo (${unread} chưa đọc)" aria-label="Thông báo">
+          🔔
+          ${unread > 0 ? `<span class="notif-dot"></span>` : ""}
+        </a>
+        <a href="settings.html" class="icon-btn" title="Cài đặt" aria-label="Cài đặt">⚙️</a>
+        <a href="${role === "visitor" ? "login.html" : "profile.html"}" class="btn btn-sm ${
+      role === "visitor" ? "btn-primary" : "btn-secondary"
+    }">
+          ${role === "visitor" ? "Đăng nhập" : `${escapeHtml(user.avatar || "U")} · ${escapeHtml(user.name.split(" ").slice(-1)[0])}`}
+        </a>
+      </div>
+    `;
+
+    header.querySelector("#thp-role-select").addEventListener("change", (e) => {
+      window.THP.auth.switchRole(e.target.value, true);
+    });
+
+    header.querySelector("#thp-theme-toggle").addEventListener("click", (e) => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      e.currentTarget.textContent = next === "dark" ? "☀️" : "🌙";
+    });
+
+    return header;
+  }
+
+  function renderSidebar(forcedRole) {
+    const role = forcedRole || window.THP.auth.getRole();
+    const groups = NAV_MENUS[role] || NAV_MENUS.visitor;
+    const file = currentFile();
+    const user = window.THP.auth.getCurrentUser();
+
+    const aside = document.createElement("aside");
+    aside.className = "sidebar";
+    aside.id = "thp-sidebar";
+    aside.setAttribute("aria-label", "Thanh điều hướng vai trò");
+
+    aside.innerHTML = `
+      <div class="card" style="padding: 0.85rem; background: var(--bg-subtle); border: none;">
+        <div style="display:flex; align-items:center; gap:0.7rem;">
+          <div class="brand-mark" style="width:38px;height:38px;font-size:0.85rem;">${escapeHtml(user.avatar || "TH")}</div>
+          <div style="min-width:0;">
+            <div style="font-weight:700;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(user.name)}</div>
+            <div class="text-muted" style="font-size:0.76rem;">${escapeHtml(window.THP.auth.ROLE_LABELS[role] || "Khách")} · ${escapeHtml(user.className || "CSE122")}</div>
+          </div>
+        </div>
+      </div>
+      ${groups
+        .map(
+          (g) => `
+          <div>
+            <div class="sidebar-group-title">${escapeHtml(g.title)}</div>
+            <ul class="sidebar-nav">
+              ${g.items
+                .map(
+                  (it) => `
+                <li>
+                  <a href="${it.href}" class="${file === it.href ? "active" : ""}">
+                    <span>${it.icon}</span>
+                    <span>${escapeHtml(it.label)}</span>
+                    ${it.badge ? `<span class="sidebar-badge">${escapeHtml(it.badge)}</span>` : ""}
+                  </a>
+                </li>`
+                )
+                .join("")}
+            </ul>
+          </div>`
+        )
+        .join("")}
+      <div style="margin-top:auto; padding-top:0.75rem; border-top:1px solid var(--border-color);">
+        <ul class="sidebar-nav">
+          <li><a href="profile.html" class="${file === "profile.html" ? "active" : ""}"><span>🪪</span><span>Hồ sơ cá nhân</span></a></li>
+          <li><a href="help.html" class="${file === "help.html" ? "active" : ""}"><span>❓</span><span>Trợ giúp & Phím tắt</span></a></li>
+          <li><a href="login.html"><span>🚪</span><span>Đổi tài khoản / Đăng xuất</span></a></li>
+        </ul>
+      </div>
+    `;
+    return aside;
+  }
+
+  function renderFooter() {
+    const footer = document.createElement("footer");
+    footer.className = "site-footer";
+    footer.innerHTML = `
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <div class="brand-logo mb-1">
+              <span class="brand-mark">TH</span>
+              <span>TinHocPortal</span>
+            </div>
+            <p style="font-size:0.88rem;">
+              Hệ thống hỗ trợ giảng dạy & học tập môn Tin học đại cương (BTL-20 · CSE122).
+              Mô phỏng thao tác phần mềm từng bước, hoạt ảnh menu, trắc nghiệm giải thích và sơ đồ tư duy.
+            </p>
+          </div>
+          <div>
+            <h4 style="font-size:0.9rem;">Khám phá</h4>
+            <ul class="footer-links">
+              <li><a href="visitor-course-overview.html">Tổng quan chương trình</a></li>
+              <li><a href="visitor-practice-preview.html">Bài thực hành mẫu</a></li>
+              <li><a href="visitor-software-catalog.html">Danh mục phần mềm</a></li>
+              <li><a href="visitor-shortcuts-guide.html">Tra cứu phím tắt</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 style="font-size:0.9rem;">Cổng vai trò</h4>
+            <ul class="footer-links">
+              <li><a href="student-dashboard.html">Cổng Sinh viên</a></li>
+              <li><a href="teacher-dashboard.html">Cổng Giảng viên</a></li>
+              <li><a href="admin-dashboard.html">Cổng Quản trị viên</a></li>
+              <li><a href="chat.html">AI Step Advisor & Hỏi đáp</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 style="font-size:0.9rem;">Thông tin & Pháp lý</h4>
+            <ul class="footer-links">
+              <li><a href="help.html">Trung tâm trợ giúp</a></li>
+              <li><a href="terms.html">Điều khoản sử dụng</a></li>
+              <li><a href="privacy.html">Chính sách bảo mật</a></li>
+              <li><a href="404.html">Kiểm thử trang 404</a> · <a href="403.html">403</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 TinHocPortal · BTL-20 Học phần CSE122 (Nhóm 3 sinh viên: SV1, SV2, SV3)</span>
+          <span>Dữ liệu Mock API / LocalStorage · Responsive & Dark Mode</span>
+        </div>
+      </div>
+    `;
+    return footer;
+  }
+
+  function mountShell() {
+    initTheme();
+    const layout = document.body.dataset.layout || "portal";
+    const pageRole = document.body.dataset.role || "";
+
+    // Sync active session role smoothly when visiting role-specific pages (unless strictRoleGuard is on)
+    const cfg = window.THP.api.getConfig();
+    const currentRole = window.THP.auth.getRole();
+    if (pageRole && ["student", "teacher", "admin"].includes(pageRole) && currentRole !== pageRole) {
+      if (cfg.strictRoleGuard) {
+        window.location.href = `403.html?required=${pageRole}`;
+        return false;
+      } else {
+        window.THP.auth.switchRole(pageRole, false);
+      }
+    }
+
+    const isPublic = layout === "public" || layout === "auth" || layout === "error";
+    const topbar = renderTopbar(isPublic);
+    document.body.prepend(topbar);
+
+    if (layout === "portal") {
+      const existingMain = document.querySelector("main");
+      const shell = document.createElement("div");
+      shell.className = "portal-shell";
+      const sidebar = renderSidebar(pageRole || window.THP.auth.getRole());
+      const backdrop = document.createElement("div");
+      backdrop.className = "sidebar-backdrop";
+      backdrop.id = "thp-sidebar-backdrop";
+
+      shell.appendChild(sidebar);
+      if (existingMain) {
+        existingMain.classList.add("portal-main");
+        shell.appendChild(existingMain);
+      }
+      topbar.after(shell);
+      shell.after(backdrop);
+
+      const mobileBtn = document.getElementById("thp-mobile-menu");
+      const toggleDrawer = () => {
+        sidebar.classList.toggle("open");
+        backdrop.classList.toggle("open");
+      };
+      if (mobileBtn) mobileBtn.addEventListener("click", toggleDrawer);
+      backdrop.addEventListener("click", toggleDrawer);
+    } else if (layout === "public") {
+      document.body.appendChild(renderFooter());
+    }
+
+    if (!document.getElementById("thp-toasts")) {
+      const t = document.createElement("div");
+      t.id = "thp-toasts";
+      t.className = "toast-container";
+      t.setAttribute("aria-live", "polite");
+      document.body.appendChild(t);
+    }
+    return true;
+  }
+
+  function toast(message, type = "info") {
+    const wrap = document.getElementById("thp-toasts");
+    if (!wrap) return;
+    const el = document.createElement("div");
+    el.className = `toast toast-${type}`;
+    el.textContent = message;
+    wrap.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = "0";
+      setTimeout(() => el.remove(), 250);
+    }, 3400);
+  }
+
+  function softwareBadge(sw) {
+    const map = {
+      Word: ["badge-word", "📘 Word"],
+      Excel: ["badge-excel", "📗 Excel"],
+      PowerPoint: ["badge-ppt", "📙 PowerPoint"],
+      Windows: ["badge-os", "🪟 Windows"],
+      Security: ["badge-security", "🔒 An toàn TT"],
+      Algorithm: ["badge-algo", "🔀 Thuật toán"],
+    };
+    const [cls, text] = map[sw] || ["badge-neutral", escapeHtml(sw || "Chung")];
+    return `<span class="badge ${cls}">${text}</span>`;
+  }
+
+  function statusBadge(status) {
+    const map = {
+      active: ["badge-success", "● Đang hoạt động"],
+      published: ["badge-success", "✓ Đã xuất bản"],
+      graded: ["badge-success", "✓ Hoàn thành / Đã chấm"],
+      completed: ["badge-success", "✓ Hoàn thành"],
+      approved: ["badge-success", "✓ Đã duyệt"],
+      pending: ["badge-warning", "⏳ Đang chờ"],
+      draft: ["badge-neutral", "✎ Bản nháp"],
+      rejected: ["badge-danger", "✕ Bị từ chối"],
+      disabled: ["badge-danger", "⊘ Vô hiệu hóa"],
+      archived: ["badge-neutral", "📦 Đã lưu trữ"],
+      cancelled: ["badge-neutral", "✕ Đã hủy"],
+    };
+    const [cls, text] = map[status] || ["badge-neutral", escapeHtml(status)];
+    return `<span class="badge ${cls}">${text}</span>`;
+  }
+
+  function formatDate(iso) {
+    if (!iso) return "—";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
+  }
+
+  function renderStatePlaceholder(state, onRetry) {
+    if (state === "loading") {
+      return `
+        <div class="grid grid-3">
+          ${[1, 2, 3]
+            .map(
+              () => `<div class="card">
+                <div class="skeleton" style="height:18px;width:45%;margin-bottom:12px;"></div>
+                <div class="skeleton" style="height:24px;width:85%;margin-bottom:10px;"></div>
+                <div class="skeleton" style="height:14px;width:100%;margin-bottom:6px;"></div>
+                <div class="skeleton" style="height:14px;width:70%;"></div>
+              </div>`
+            )
+            .join("")}
+        </div>`;
+    }
+    if (state === "empty") {
+      return `
+        <div class="state-box">
+          <div class="state-box-icon">📭</div>
+          <h3>Chưa có dữ liệu phù hợp</h3>
+          <p class="text-muted">Không tìm thấy bản ghi nào khớp bộ lọc hiện tại hoặc danh sách đang rỗng.</p>
+          <button class="btn btn-secondary btn-sm" data-state-reset>Hiển thị lại dữ liệu</button>
+        </div>`;
+    }
+    if (state === "error") {
+      return `
+        <div class="state-box" style="border-color: var(--danger-500);">
+          <div class="state-box-icon">⚠️</div>
+          <h3>Không thể tải dữ liệu từ Mock API</h3>
+          <p class="text-muted">Kết nối giả lập gặp sự cố mạng hoặc máy chủ JSON Server chưa phản hồi.</p>
+          <button class="btn btn-primary btn-sm" data-state-retry>↻ Thử tải lại</button>
+        </div>`;
+    }
+    return "";
+  }
+
+  /**
+   * Attaches a compact UI State Demo bar (Bình thường / Đang tải / Rỗng / Lỗi)
+   * directly demonstrating BTL-20 mandatory state coverage!
+   */
+  function attachStateControls(containerId, renderNormalFn) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    let bar = document.querySelector(`[data-state-bar="${containerId}"]`);
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.className = "state-demo-bar";
+      bar.dataset.stateBar = containerId;
+      bar.innerHTML = `
+        <span><strong>Kiểm thử trạng thái UI:</strong></span>
+        <button class="btn btn-sm btn-primary" data-st="normal">Dữ liệu thật</button>
+        <button class="btn btn-sm btn-secondary" data-st="loading">Đang tải</button>
+        <button class="btn btn-sm btn-secondary" data-st="empty">Rỗng</button>
+        <button class="btn btn-sm btn-secondary" data-st="error">Lỗi API</button>
+      `;
+      container.before(bar);
+    }
+
+    const setState = (st) => {
+      bar.querySelectorAll("button").forEach((b) => {
+        b.className = `btn btn-sm ${b.dataset.st === st ? "btn-primary" : "btn-secondary"}`;
+      });
+      if (st === "normal") {
+        renderNormalFn();
+      } else {
+        container.innerHTML = renderStatePlaceholder(st);
+        const resetBtn = container.querySelector("[data-state-reset], [data-state-retry]");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            setState("loading");
+            setTimeout(() => setState("normal"), 450);
+          });
+        }
+      }
+    };
+
+    bar.querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", () => setState(btn.dataset.st));
+    });
+  }
+
+  function setFieldError(input, msg) {
+    if (!input) return;
+    input.classList.toggle("is-invalid", Boolean(msg));
+    let err = input.parentElement.querySelector(".form-error");
+    if (msg) {
+      if (!err) {
+        err = document.createElement("div");
+        err.className = "form-error";
+        input.parentElement.appendChild(err);
+      }
+      err.textContent = msg;
+    } else if (err) {
+      err.remove();
+    }
+  }
+
+  window.THP.ui = {
+    escapeHtml,
+    mountShell,
+    toast,
+    softwareBadge,
+    statusBadge,
+    formatDate,
+    attachStateControls,
+    renderStatePlaceholder,
+    setFieldError,
+    applyTheme,
+  };
+})();

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TinHocPortal — Hệ thống hỗ trợ giảng dạy và học tập môn Tin học đại cương (CSE122)" />
+  <title>Góp ý chủ đề học liệu — TinHocPortal (CSE122)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="visitor-topic-feedback" data-layout="public" data-role="visitor">
+  <main class="container mt-4">
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb"><a href="index.html">Trang chủ</a> / <span>Góp ý chủ đề</span></div>
+      <h1>Góp ý chủ đề cần bổ sung học liệu</h1>
+      <p>Bạn muốn TinHocPortal bổ sung thêm bài thực hành mô phỏng hoặc mẹo phần mềm nào? Hãy đề xuất hoặc bình chọn bên dưới.</p>
+    </div>
+  </div>
+  <div class="grid grid-main-side">
+    <div>
+      <h2 class="mb-2">Danh sách đề xuất từ cộng đồng</h2>
+      <div id="feedback-list"></div>
+    </div>
+    <div class="card" style="align-self:start;">
+      <h3>💡 Gửi góp ý chủ đề mới</h3>
+      <form id="feedback-form" class="mt-2" novalidate>
+        <div class="form-group"><label class="form-label" for="fb-name">Họ tên của bạn *</label><input id="fb-name" class="form-control" placeholder="Nguyễn Minh Quân" required /></div>
+        <div class="form-group"><label class="form-label" for="fb-email">Email liên hệ *</label><input id="fb-email" type="email" class="form-control" placeholder="quan@gmail.com" required /></div>
+        <div class="form-group">
+          <label class="form-label" for="fb-sw">Phần mềm / Chủ đề</label>
+          <select id="fb-sw" class="form-select">
+            <option value="Word">Microsoft Word</option>
+            <option value="Excel">Microsoft Excel</option>
+            <option value="PowerPoint">Microsoft PowerPoint</option>
+            <option value="Windows">Hệ điều hành Windows</option>
+            <option value="Security">An toàn thông tin</option>
+            <option value="Algorithm">Tư duy thuật toán</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label" for="fb-topic">Tên chủ đề đề xuất *</label><input id="fb-topic" class="form-control" placeholder="VD: Hướng dẫn hàm COUNTIFS và PivotTable" required /></div>
+        <div class="form-group"><label class="form-label" for="fb-detail">Mô tả khó khăn thường gặp *</label><textarea id="fb-detail" class="form-textarea" rows="3" placeholder="Nêu rõ bước thao tác bạn muốn mô phỏng..."></textarea></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Gửi đề xuất học liệu</button>
+      </form>
+    </div>
+  </div>
+</main>
+  <script src="js/seed-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/ai-assistant.js"></script>
+  <script src="js/modules/pages-visitor.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
+

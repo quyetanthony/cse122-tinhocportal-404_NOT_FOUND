@@ -118,7 +118,12 @@
   function renderTopbar(isPublic) {
     const user = window.THP.auth.getCurrentUser();
     const role = window.THP.auth.getRole();
-    const notifs = window.THP.api.list("notifications");
+    let notifs = [];
+    try {
+      notifs = window.THP.api.list("notifications") || [];
+    } catch {
+      notifs = [];
+    }
     const unread = notifs.filter((n) => !n.read).length;
     const file = currentFile();
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";

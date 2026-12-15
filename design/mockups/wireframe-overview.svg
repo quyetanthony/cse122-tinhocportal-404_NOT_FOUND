@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f8fafc" />
+  <rect x="20" y="16" width="920" height="54" rx="10" fill="#ffffff" stroke="#cbd5e1" />
+  <rect x="36" y="29" width="28" height="28" rx="6" fill="#2563eb" />
+  <text x="74" y="48" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#0f172a">TinHocPortal · Wireframe Mô phỏng Phần mềm (student-practice-do.html)</text>
+  <rect x="20" y="86" width="200" height="434" rx="10" fill="#ffffff" stroke="#cbd5e1" />
+  <text x="38" y="114" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#475569">SIDEBAR VAI TRÒ</text>
+  <rect x="36" y="130" width="168" height="32" rx="6" fill="#eff6ff" stroke="#93c5fd" />
+  <rect x="36" y="172" width="168" height="28" rx="6" fill="#f1f5f9" />
+  <rect x="36" y="208" width="168" height="28" rx="6" fill="#f1f5f9" />
+  <rect x="36" y="244" width="168" height="28" rx="6" fill="#f1f5f9" />
+  <rect x="236" y="86" width="440" height="434" rx="10" fill="#ffffff" stroke="#cbd5e1" />
+  <rect x="236" y="86" width="440" height="34" rx="10" fill="#2b579a" />
+  <text x="252" y="108" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#ffffff">Mock-up Ribbon Word / Excel / PowerPoint</text>
+  <rect x="252" y="132" width="408" height="44" rx="6" fill="#f1f5f9" stroke="#f59e0b" stroke-width="2" />
+  <text x="266" y="159" font-family="Segoe UI, sans-serif" font-size="12" fill="#b45309">Vòng sáng hướng dẫn nút bấm (Bold / AutoSum / Insert Table)</text>
+  <rect x="264" y="192" width="384" height="296" rx="6" fill="#ffffff" stroke="#cbd5e1" />
+  <text x="284" y="226" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1e293b">Vùng tài liệu / Bảng tính / Slide trực quan</text>
+  <rect x="692" y="86" width="248" height="434" rx="10" fill="#ffffff" stroke="#cbd5e1" />
+  <text x="710" y="114" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#0f172a">DANH SÁCH BƯỚC (STEPS)</text>
+  <rect x="708" y="130" width="216" height="54" rx="8" fill="#ecfdf5" stroke="#10b981" />
+  <rect x="708" y="194" width="216" height="54" rx="8" fill="#eff6ff" stroke="#3b82f6" />
+  <rect x="708" y="258" width="216" height="54" rx="8" fill="#f8fafc" stroke="#cbd5e1" />
+  <rect x="708" y="454" width="216" height="42" rx="8" fill="#10b981" />
+  <text x="760" y="480" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#ffffff">Nộp bài thực hành</text>
+</svg>

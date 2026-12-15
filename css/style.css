@@ -2,7 +2,7 @@
    TinHocPortal Base Styles
    ========================================================================== */
 
-@import url("./tokens.css");
+@import url("./tokens.css?v=2");
 @import url("./layout.css");
 @import url("./components.css");
 @import url("./simulator.css");

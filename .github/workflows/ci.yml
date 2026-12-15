@@ -1,0 +1,20 @@
+name: TinHocPortal Frontend CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Verify HTML pages, db.json schema & internal links
+        run: node tests/verify-project.js
+      - name: Check broken links
+        run: node tests/check-links.js

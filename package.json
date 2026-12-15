@@ -1,0 +1,27 @@
+{
+  "name": "cse122-tinhocportal",
+  "version": "1.0.0",
+  "description": "TinHocPortal – Hệ thống hỗ trợ giảng dạy và học tập môn Tin học đại cương (BTL-20 CSE122)",
+  "private": true,
+  "scripts": {
+    "start": "node tests/dev-server.js",
+    "dev": "node tests/dev-server.js",
+    "api": "npx json-server --watch db.json --port 3001",
+    "test": "node tests/verify-project.js",
+    "lint:links": "node tests/check-links.js",
+    "format": "prettier --write \"**/*.{html,css,js,json,md}\""
+  },
+  "keywords": [
+    "cse122",
+    "tinhocportal",
+    "tin-hoc-dai-cuong",
+    "e-learning",
+    "software-simulator",
+    "frontend"
+  ],
+  "author": "Nhóm 3 sinh viên – CSE122 (SV1, SV2, SV3)",
+  "license": "MIT",
+  "devDependencies": {
+    "prettier": "^3.3.3"
+  }
+}

@@ -1,0 +1,8 @@
+Figma & FigJam Design Workspace — TinHocPortal (BTL-20 CSE122)
+==============================================================
+- Figma Design (Design System + 7 Desktop Screens + UI States + Mobile 390px):
+  https://www.figma.com/design/nRSg7v4UEAjIiiD2hm9WEZ
+- FigJam Board (Sitemap 4 vai trò + User Flow End-to-End):
+  https://www.figma.com/board/CqgxcDlG32SUztbl09LshJ
+- Wireframe cục bộ tham chiếu: design/mockups/wireframe-overview.svg
+- Tài liệu Design System: design/design-system.md

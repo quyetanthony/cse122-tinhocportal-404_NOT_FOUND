@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TinHocPortal — Hệ thống hỗ trợ giảng dạy và học tập môn Tin học đại cương (CSE122)" />
+  <title>Tổng quan chương trình Tin học đại cương — TinHocPortal (CSE122)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="visitor-course-overview" data-layout="public" data-role="visitor">
+  <main class="container mt-4">
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb"><a href="index.html">Trang chủ</a> / <span>Tổng quan khóa học</span></div>
+      <h1>Tổng quan chương trình Tin học đại cương</h1>
+      <p>Khám phá 6 chương trọng tâm chuẩn học phần đại học: Windows, Word, Excel, PowerPoint, Mạng &amp; An toàn thông tin, Tư duy thuật toán.</p>
+    </div>
+    <div class="page-header-actions">
+      <a href="visitor-practice-preview.html" class="btn btn-primary">🖥️ Thử thực hành mẫu</a>
+      <a href="visitor-topic-feedback.html" class="btn btn-secondary">💡 Góp ý chủ đề</a>
+    </div>
+  </div>
+  <div class="toolbar">
+    <input id="course-search" type="search" class="form-control search-box" placeholder="Tìm tên chương hoặc nội dung học..." aria-label="Tìm kiếm chương học" />
+    <select id="course-sw" class="form-select" style="max-width:220px;" aria-label="Lọc theo phần mềm">
+      <option value="ALL">Tất cả phần mềm</option>
+      <option value="Word">Microsoft Word</option>
+      <option value="Excel">Microsoft Excel</option>
+      <option value="PowerPoint">Microsoft PowerPoint</option>
+      <option value="Windows">Hệ điều hành Windows</option>
+      <option value="Security">An toàn thông tin</option>
+      <option value="Algorithm">Tư duy thuật toán</option>
+    </select>
+  </div>
+  <div id="course-list"></div>
+</main>
+  <script src="js/seed-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/ai-assistant.js"></script>
+  <script src="js/modules/pages-visitor.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

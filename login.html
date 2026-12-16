@@ -25,11 +25,13 @@
         margin-bottom: 0.45rem;
       }
       .auth-card p,
-      .login-options {
+      .login-options,
+      .login-demo {
         font-size: 0.875rem;
       }
       .login-options,
-      .login-links {
+      .login-links,
+      .demo-buttons {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -47,6 +49,19 @@
       .auth-card button[type="submit"] {
         width: 100%;
         min-height: 44px;
+      }
+      .login-demo {
+        margin: 1.25rem 0;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-color);
+      }
+      .demo-buttons {
+        margin-top: 0.7rem;
+        gap: 0.45rem;
+      }
+      .demo-buttons .btn {
+        flex: 1 0 auto;
+        min-height: 40px;
       }
       .auth-card .login-links {
         margin-bottom: 0;
@@ -100,6 +115,32 @@
           </button>
         </form>
 
+        <div class="login-demo">
+          Điền nhanh tài khoản demo
+          <div class="demo-buttons">
+            <button
+              type="button"
+              class="btn btn-sm btn-secondary"
+              data-demo-login="sv1@tinhocportal.edu.vn"
+            >
+              Sinh viên
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-secondary"
+              data-demo-login="gv1@tinhocportal.edu.vn"
+            >
+              Giảng viên
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-secondary"
+              data-demo-login="admin@tinhocportal.edu.vn"
+            >
+              Admin
+            </button>
+          </div>
+        </div>
         <p class="login-links">
           <a href="register.html">Đăng ký ngay</a>
         </p>
@@ -128,6 +169,16 @@
 
         form.addEventListener("input", () => {
           error.hidden = true;
+        });
+
+        // Chỉ điền thông tin demo. Người dùng vẫn phải nhấn Đăng nhập.
+        document.querySelectorAll("[data-demo-login]").forEach((button) => {
+          button.addEventListener("click", () => {
+            email.value = button.dataset.demoLogin;
+            password.value = "Password123!";
+            error.hidden = true;
+            submit.focus();
+          });
         });
 
         // Trình duyệt kiểm tra required và type=email trước khi gửi biểu mẫu.

@@ -1,8 +1,13 @@
-Figma & FigJam Design Workspace — TinHocPortal (BTL-20 CSE122)
-==============================================================
-- Figma Design (Design System + 7 Desktop Screens + UI States + Mobile 390px):
+Figma & FigJam Design Workspace — TinHocPortal (BTL-20 CSE122 · Nhóm 404_NOT_FOUND)
+===================================================================================
+- Nhóm thực hiện: Ngô Sỹ Quyết (SV3), Phạm Hoàng Hải (SV1), Đỗ Thị Ngọc Ánh (SV2)
+- Figma Design (Design System + 24 Desktop 1440px + 9 Tablet 768px + 11 Mobile 390px + UI States):
   https://www.figma.com/design/nRSg7v4UEAjIiiD2hm9WEZ
 - FigJam Board (Sitemap 4 vai trò + User Flow End-to-End):
   https://www.figma.com/board/CqgxcDlG32SUztbl09LshJ
+- Trello Quản lý tiến độ (TASK-01 đến TASK-12):
+  https://trello.com/b/uMGLrElD/web-404-not-found
+- Trang Demo đã triển khai (GitHub Pages):
+  https://quyetanthony.github.io/cse122-tinhocportal-404_NOT_FOUND/
 - Wireframe cục bộ tham chiếu: design/mockups/wireframe-overview.svg
 - Tài liệu Design System: design/design-system.md

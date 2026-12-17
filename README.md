@@ -8,19 +8,20 @@
 
 ## 1. Thành viên nhóm `404_NOT_FOUND` & Phân công công việc
 
-| STT | Họ và tên | Mã vai trò | Phụ trách chính | Nhánh Git tiêu biểu |
-| :---: | --- | :---: | --- | --- |
-| 1 | **Ngô Sỹ Quyết** *(Nhóm trưởng)* | **SV3** | Khung điều hướng dùng chung (`index.html`, `js/ui.js`, `403.html`, `404.html`), phân hệ **Giảng viên** (`teacher-*`), Trò chuyện/Trợ giúp/Cài đặt (`chat.html`, `help.html`, `settings.html`), kiểm thử tự động (`tests/`), tích hợp & quản lý Git/Trello | `feature/sv3-shared-shell`, `feature/sv3-teacher-pages` |
-| 2 | **Phạm Hoàng Hải** | **SV1** | Design System CSS (`css/tokens.css`, `css/responsive.css`, Dark/Light Mode), phân hệ **Khách** (`visitor-*`), phân hệ **Sinh viên — Học tập & Mô phỏng phần mềm** (`student-dashboard.html`, `student-lesson-view.html`, `student-practice-do.html`, `simulator.js`) | `feature/sv1-design-tokens`, `feature/sv1-visitor-pages`, `feature/sv1-student-simulator` |
-| 3 | **Đỗ Thị Ngọc Ánh** | **SV2** | Cơ sở dữ liệu & Mock API (`db.json`, `js/api.js`, `js/auth.js`, `js/seed-data.js`), luồng **Xác thực** (`login.html`, `register.html`, `forgot-password.html`...), **Trắc nghiệm & Kết quả nộp bài** (`student-quiz.html`, `student-submission-result.html`) và phân hệ **Quản trị viên** (`admin-*`) | `feature/sv2-mock-api-db`, `feature/sv2-auth-quiz`, `feature/sv2-admin-pages` |
+| STT | Họ và tên | Mã vai trò | Mã Task Trello | Phụ trách chính | Nhánh Git thực tế |
+| :---: | --- | :---: | --- | --- | --- |
+| 1 | **Ngô Sỹ Quyết** *(Nhóm trưởng)* | **SV3** | `TASK-01`, `TASK-04`, `TASK-07`, `TASK-10`, `TASK-11`, `TASK-12` | Khung điều hướng dùng chung (`index.html`, `js/ui.js`, `403.html`, `404.html`), phân hệ **Giảng viên** (`teacher-*`), Hồ sơ/Cài đặt/Thông báo (`profile.html`, `settings.html`, `notifications.html`, `chat.html`, `help.html`), kiểm thử tự động (`tests/`), tích hợp & quản lý Git/Trello/Figma | `docs/sv3-project-setup`, `feature/sv3-shared-shell`, `feature/sv3-teacher-manage`, `feature/sv3-teacher-grading-qa` |
+| 2 | **Phạm Hoàng Hải** | **SV1** | `TASK-02`, `TASK-05`, `TASK-08`, `TASK-12` | Design System CSS (`css/tokens.css`, `css/responsive.css`, Dark/Light Mode), phân hệ **Khách** (`visitor-*`), phân hệ **Sinh viên — Học tập & Mô phỏng phần mềm** (`student-dashboard.html`, `student-lesson-view.html`, `student-practice-do.html`, `simulator.js`, `spotlight.js`, `mindmap.js`) | `feature/sv1-design-tokens`, `feature/sv1-visitor-pages`, `feature/sv1-student-pages` |
+| 3 | **Đỗ Thị Ngọc Ánh** | **SV2** | `TASK-03`, `TASK-06`, `TASK-09`, `TASK-12` | Cơ sở dữ liệu & Mock API (`db.json`, `js/api.js`, `js/auth.js`, `js/seed-data.js`), luồng **Xác thực** (`login.html`, `register.html`, `forgot-password.html`...), **Trắc nghiệm & Kết quả nộp bài** (`student-quiz.html`, `student-submission-result.html`) và phân hệ **Quản trị viên** (`admin-*`) | `feature/sv2-mock-api-db`, `feature/sv2-auth-and-quiz`, `feature/sv2-admin-portal` |
 
 ---
 
 ## 2. Liên kết tài nguyên dự án
 
+- **Trang Demo đã triển khai (GitHub Pages):** [https://quyetanthony.github.io/cse122-tinhocportal-404_NOT_FOUND/](https://quyetanthony.github.io/cse122-tinhocportal-404_NOT_FOUND/)
 - **Mã nguồn (GitHub):** [quyetanthony/cse122-tinhocportal-404_NOT_FOUND](https://github.com/quyetanthony/cse122-tinhocportal-404_NOT_FOUND)
-- **Quản lý công việc (Trello):** [WEB-404_NOT_FOUND Board](https://trello.com/b/uMGLrElD/web-404-not-found)
-- **Thiết kế giao diện (Figma — Design System, Desktop 1440px, Tablet 768px, Mobile 390px):** [TinHocPortal — BTL-20 CSE122](https://www.figma.com/design/nRSg7v4UEAjIiiD2hm9WEZ)
+- **Quản lý công việc (Trello — `TASK-01` đến `TASK-12`):** [WEB-404_NOT_FOUND Board](https://trello.com/b/uMGLrElD/web-404-not-found)
+- **Thiết kế giao diện (Figma — Design System, 24 Desktop 1440px, 9 Tablet 768px, 11 Mobile 390px):** [TinHocPortal — BTL-20 CSE122](https://www.figma.com/design/nRSg7v4UEAjIiiD2hm9WEZ)
 - **Sơ đồ trang & Luồng người dùng (FigJam):** [Sitemap & User Flow — TinHocPortal](https://www.figma.com/board/CqgxcDlG32SUztbl09LshJ)
 
 ---

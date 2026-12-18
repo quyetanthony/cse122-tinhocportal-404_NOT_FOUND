@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập — TinHocPortal (CSE122)</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .auth-card { min-width: 0; padding: clamp(1.15rem, 5vw, 2rem); }
+    .auth-card .brand-mark { margin-bottom: .85rem; }
+    .auth-card h1 { font-size: clamp(1.25rem, 4vw, 1.55rem); margin-bottom: .45rem; }
+    .auth-card p, .login-options, .login-demo { font-size: .875rem; }
+    .login-options, .login-links, .demo-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .65rem;
+    }
+    .login-options { margin-bottom: 1rem; }
+    .login-options label { display: flex; align-items: center; gap: .4rem; }
+    .auth-card button[type="submit"] { width: 100%; min-height: 44px; }
+    .login-demo { margin: 1.25rem 0; padding-top: 1rem; border-top: 1px solid var(--border-color); }
+    .demo-buttons { margin-top: .7rem; gap: .45rem; }
+    .demo-buttons .btn { flex: 1 0 auto; min-height: 40px; }
+    .auth-card .login-links { margin-bottom: 0; }
+    #login-error[hidden] { display: none; }
+    #login-error { margin-bottom: 1rem; }
+    @media (max-width: 1280px) {
+      .topbar .public-nav { display: none; }
+    }
+    @media (max-width: 720px) {
+      .topbar-right > a, .topbar .brand-logo > span:last-child { display: none; }
+      .topbar-right { gap: .45rem; }
+      .topbar .role-switcher select { max-width: 42vw; }
+      .auth-shell { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body data-page="login" data-layout="auth" data-role="">
+  <main class="auth-shell">
+    <section class="auth-card" aria-labelledby="login-title">
+      <div class="brand-mark" aria-hidden="true">TH</div>
+      <h1 id="login-title">Đăng nhập TinHocPortal</h1>
+      <p class="text-muted">Dùng tài khoản học tập hoặc chọn tài khoản demo bên dưới.</p>
+
+      <form id="login-form" method="post">
+        <div class="form-group">
+          <label class="form-label" for="login-email">Email tài khoản</label>
+          <input class="form-control" id="login-email" name="email" type="email"
+                 autocomplete="username" placeholder="sv1@tinhocportal.edu.vn" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-password">Mật khẩu</label>
+          <input class="form-control" id="login-password" name="password" type="password"
+                 autocomplete="current-password" placeholder="Nhập mật khẩu" required>
+        </div>
+        <div class="login-options">
+          <label><input id="show-password" type="checkbox"> Hiện mật khẩu</label>
+          <a href="forgot-password.html">Quên mật khẩu?</a>
+        </div>
+        <div id="login-error" class="alert alert-danger" role="alert" hidden></div>
+        <button class="btn btn-primary" id="login-submit" type="submit" disabled>Đăng nhập hệ thống</button>
+      </form>
+
+      <div class="login-demo">
+        Điền nhanh tài khoản demo
+        <div class="demo-buttons">
+          <button type="button" class="btn btn-sm btn-secondary" data-demo-login="sv1@tinhocportal.edu.vn">Sinh viên</button>
+          <button type="button" class="btn btn-sm btn-secondary" data-demo-login="gv1@tinhocportal.edu.vn">Giảng viên</button>
+          <button type="button" class="btn btn-sm btn-secondary" data-demo-login="admin@tinhocportal.edu.vn">Admin</button>
+        </div>
+      </div>
+      <p class="login-links">
+        <a href="register.html">Đăng ký ngay</a>
+        <a id="guest-link" href="visitor-course-overview.html">Xem với tư cách khách</a>
+      </p>
+    </section>
+  </main>
+
+  <script src="js/seed-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    // Đăng ký hàm cho trang login để main.js gọi sau khi dựng thanh điều hướng.
+    window.THP = window.THP || {};
+    THP.pages = THP.pages || {};
+    THP.pages.login = function () {
+      const form = document.getElementById("login-form");
+      const email = document.getElementById("login-email");
+      const password = document.getElementById("login-password");
+      const showPassword = document.getElementById("show-password");
+      const error = document.getElementById("login-error");
+      const submit = document.getElementById("login-submit");
+
+      function showError(message) {
+        error.textContent = message;
+        error.hidden = false;
+      }
+
+      showPassword.addEventListener("change", () => {
+        password.type = showPassword.checked ? "text" : "password";
+      });
+      form.addEventListener("input", () => { error.hidden = true; });
+
+      // Chỉ điền thông tin demo. Người dùng vẫn phải nhấn Đăng nhập.
+      document.querySelectorAll("[data-demo-login]").forEach(button => {
+        button.addEventListener("click", () => {
+          email.value = button.dataset.demoLogin;
+          password.value = "Password123!";
+          error.hidden = true;
+          submit.focus();
+        });
+      });
+
+      // Trình duyệt kiểm tra required và type=email trước khi gửi biểu mẫu.
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        try {
+          const result = THP.auth.login(email.value, password.value);
+          if (!result.ok) {
+            showError(result.error);
+            password.focus();
+            return;
+          }
+          window.location.assign(result.redirect);
+        } catch (err) {
+          console.error(err);
+          showError("Không thể đăng nhập. Hãy kiểm tra dữ liệu mẫu và bộ nhớ trình duyệt.");
+        }
+      });
+      submit.disabled = false;
+
+      document.getElementById("guest-link").addEventListener("click", event => {
+        event.preventDefault();
+        THP.auth.switchRole("visitor");
+      });
+    };
+  </script>
+  <script src="js/main.js"></script>
+</body>
+</html>

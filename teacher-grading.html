@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TinHocPortal — Hệ thống hỗ trợ giảng dạy và học tập môn Tin học đại cương (CSE122)" />
+  <title>Chấm bài thực hành nộp — TinHocPortal (CSE122)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="teacher-grading" data-layout="portal" data-role="teacher">
+  <main>
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb"><a href="teacher-dashboard.html">Giảng viên</a> / <span>Chấm bài</span></div>
+      <h1>Chấm bài thực hành &amp; Gửi phản hồi</h1>
+      <p>Chấm điểm (0–10), phê duyệt đạt yêu cầu hoặc từ chối kèm nhận xét để sinh viên chỉnh sửa và nộp lại.</p>
+    </div>
+  </div>
+  <div class="toolbar">
+    <label for="gr-status" class="form-label" style="margin:0;">Lọc trạng thái:</label>
+    <select id="gr-status" class="form-select" style="max-width:240px;">
+      <option value="ALL">Tất cả bài nộp</option>
+      <option value="pending">⏳ Đang chờ chấm</option>
+      <option value="graded">✓ Đã chấm đạt</option>
+      <option value="rejected">✕ Bị từ chối</option>
+    </select>
+  </div>
+  <div id="grading-root"></div>
+</main>
+  <script src="js/seed-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/ai-assistant.js"></script>
+  <script src="js/modules/pages-teacher.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

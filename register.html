@@ -127,28 +127,29 @@
             </div>
           </div>
 
-          <!-- Nút kiểm tra thông tin -->
+          <!-- Nút đăng ký -->
           <button id="register-submit" type="submit" class="btn btn-primary" disabled>
-            Kiểm tra thông tin
+            Tạo tài khoản
           </button>
+
+          <!-- Thông báo lỗi -->
+          <div id="register-error" class="alert alert-danger hidden mt-2" role="alert"></div>
         </form>
 
-        <!-- Thông báo khi dữ liệu hợp lệ -->
+        <!-- Thông báo đăng ký thành công -->
         <div
           id="register-success"
           class="alert alert-success hidden mt-2"
           role="status"
           tabindex="-1"
         >
-          Thông tin hợp lệ. Tài khoản chưa được tạo.
+          Đăng ký thành công. Bạn đã đăng nhập với vai trò sinh viên.
+          <a href="index.html">Về trang chủ</a>
         </div>
 
-        <!-- Liên kết điều hướng -->
+        <!-- Liên kết đăng nhập -->
         <p class="register-links mt-2">
-          Bằng việc đăng ký, bạn đồng ý với
-          <a href="terms.html">Điều khoản</a>
-          &amp;
-          <a href="privacy.html">Bảo mật</a>. Đã có tài khoản?
+          Đã có tài khoản?
           <a href="login.html">Đăng nhập</a>
         </p>
       </section>
@@ -160,7 +161,7 @@
     <script src="js/auth.js"></script>
     <script src="js/ui.js"></script>
 
-    <!-- Kiểm tra dữ liệu đăng ký -->
+    <!-- Xử lý chức năng đăng ký -->
     <script>
       window.THP = window.THP || {};
       THP.pages = THP.pages || {};
@@ -168,53 +169,36 @@
       THP.pages.register = function () {
         // Lấy các phần tử trong biểu mẫu
         const form = document.getElementById("register-form");
-        const fullName = document.getElementById("reg-name");
-        const email = document.getElementById("reg-email");
+        const submit = document.getElementById("register-submit");
+        const error = document.getElementById("register-error");
+        const success = document.getElementById("register-success");
         const password = document.getElementById("reg-pass");
         const confirmPassword = document.getElementById("reg-pass2");
-        const submit = document.getElementById("register-submit");
-        const success = document.getElementById("register-success");
 
-        // Xóa thông báo khi người dùng chỉnh sửa dữ liệu
+        // Hàm hiển thị thông báo lỗi
+        function showError(message) {
+          error.textContent = message;
+          error.classList.remove("hidden");
+        }
+
+        // Kiểm tra module đăng ký
+        if (typeof THP.auth?.register !== "function") {
+          showError("Chưa tải được chức năng đăng ký. Hãy tải lại trang.");
+          return;
+        }
+
+        // Xóa thông báo lỗi khi nhập lại dữ liệu
         form.addEventListener("input", () => {
-          fullName.setCustomValidity("");
-          email.setCustomValidity("");
-          password.setCustomValidity("");
+          error.classList.add("hidden");
           confirmPassword.setCustomValidity("");
-
-          success.classList.add("hidden");
         });
 
-        // Xử lý sự kiện gửi biểu mẫu
+        // Xử lý khi người dùng gửi biểu mẫu
         form.addEventListener("submit", (event) => {
-          // Ngăn trình duyệt tải lại trang
           event.preventDefault();
 
-          // Kiểm tra họ và tên
-          if (fullName.value.trim() === "") {
-            fullName.setCustomValidity("Vui lòng nhập họ và tên.");
-
-            fullName.reportValidity();
-            return;
-          }
-
-          // Kiểm tra định dạng email
-          const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-          if (!emailPattern.test(email.value.trim())) {
-            email.setCustomValidity("Địa chỉ email không hợp lệ.");
-
-            email.reportValidity();
-            return;
-          }
-
-          // Kiểm tra độ dài mật khẩu
-          if (password.value.trim().length < 6) {
-            password.setCustomValidity("Mật khẩu phải có ít nhất 6 ký tự.");
-
-            password.reportValidity();
-            return;
-          }
+          // Ngăn gửi biểu mẫu nhiều lần
+          if (submit.disabled) return;
 
           // Kiểm tra mật khẩu nhập lại
           if (password.value !== confirmPassword.value) {
@@ -224,12 +208,51 @@
             return;
           }
 
-          // Hiển thị thông báo khi dữ liệu hợp lệ
-          success.classList.remove("hidden");
-          success.focus();
+          submit.disabled = true;
+
+          try {
+            // Gọi hàm đăng ký trong auth.js
+            const result = THP.auth.register({
+              name: document.getElementById("reg-name").value.trim(),
+
+              email: document.getElementById("reg-email").value.trim(),
+
+              studentCode: document.getElementById("reg-code").value.trim(),
+
+              className: document.getElementById("reg-class").value.trim(),
+
+              password: password.value,
+
+              role: "student",
+            });
+
+            // Xử lý đăng ký thất bại
+            if (!result.ok) {
+              showError(result.error);
+              return;
+            }
+
+            // Xóa dữ liệu đã nhập
+            form.reset();
+
+            // Ẩn biểu mẫu đăng ký
+            form.classList.add("hidden");
+
+            document.querySelector(".register-links").classList.add("hidden");
+
+            document.querySelector(".auth-card .text-muted").classList.add("hidden");
+
+            // Hiển thị thông báo thành công
+            success.classList.remove("hidden");
+            success.focus();
+          } catch {
+            showError("Có lỗi khi đăng ký. Hãy kiểm tra bộ nhớ trình duyệt.");
+          } finally {
+            submit.disabled = form.classList.contains("hidden");
+          }
         });
 
-        // Kích hoạt nút sau khi khởi tạo JavaScript
+        // Kích hoạt nút đăng ký
         submit.disabled = false;
       };
     </script>

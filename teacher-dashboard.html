@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TinHocPortal — Hệ thống hỗ trợ giảng dạy và học tập môn Tin học đại cương (CSE122)" />
+  <title>Bảng điều khiển Giảng viên — TinHocPortal (CSE122)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="teacher-dashboard" data-layout="portal" data-role="teacher">
+  <main>
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb"><a href="index.html">TinHocPortal</a> / <span>Giảng viên</span> / <span>Bảng điều khiển</span></div>
+      <h1>Bảng điều khiển Giảng viên CSE122</h1>
+      <p>Tổng quan lớp học phần, bài thực hành đang mở và danh sách bài nộp đang chờ chấm điểm.</p>
+    </div>
+    <div class="page-header-actions">
+      <a href="teacher-practice-manage.html" class="btn btn-primary">+ Tạo bài thực hành</a>
+      <a href="teacher-grading.html" class="btn btn-outline">✅ Chấm bài nộp</a>
+    </div>
+  </div>
+  <div id="teacher-kpis" class="grid grid-4 mb-3"></div>
+  <section class="card">
+    <div class="card-header"><h2 style="margin:0;">⏳ Bài thực hành mới nộp đang chờ chấm</h2><a href="teacher-grading.html" class="btn btn-sm btn-secondary">Xem tất cả</a></div>
+    <div id="teacher-pending-list"></div>
+  </section>
+</main>
+  <script src="js/seed-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/ai-assistant.js"></script>
+  <script src="js/modules/pages-teacher.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

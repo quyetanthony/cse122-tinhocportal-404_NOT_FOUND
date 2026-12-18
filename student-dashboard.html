@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TinHocPortal — Hệ thống hỗ trợ giảng dạy và học tập môn Tin học đại cương (CSE122)" />
+  <title>Bảng điều khiển Sinh viên — TinHocPortal (CSE122)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/simulator.css" />
+</head>
+<body data-page="student-dashboard" data-layout="portal" data-role="student">
+  <main>
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb"><a href="index.html">TinHocPortal</a> / <span>Sinh viên</span> / <span>Bảng điều khiển</span></div>
+      <h1>Bảng điều khiển học tập Sinh viên</h1>
+      <p>Theo dõi tiến độ học tập, định vị chương học bằng Sơ đồ tư duy tương tác và nhận gợi ý ôn tập từ AI.</p>
+    </div>
+    <div class="page-header-actions">
+      <a href="student-practice-do.html" class="btn btn-primary">🖥️ Vào thực hành mô phỏng</a>
+      <a href="student-quiz.html" class="btn btn-outline">⚡ Làm trắc nghiệm nhanh</a>
+    </div>
+  </div>
+  <div id="student-kpis" class="grid grid-4 mb-3"></div>
+  <section class="mb-3">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+      <h2>🗺️ Cách 4 · Sơ đồ tư duy chương trình học (Nhấn vào từng nhánh)</h2>
+      <span class="badge badge-primary">Mục 11 · Trực quan hóa lộ trình</span>
+    </div>
+    <div id="student-mindmap-root"></div>
+  </section>
+  <section class="ai-panel" id="student-ai-weakness"></section>
+</main>
+  <script src="js/seed-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/ai-assistant.js"></script>
+  <script src="js/modules/mindmap.js"></script>
+  <script src="js/modules/pages-student.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

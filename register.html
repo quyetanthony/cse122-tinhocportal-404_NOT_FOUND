@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta
+      name="description"
+      content="TinHocPortal — Hệ thống hỗ trợ giảng dạy và học tập môn Tin học đại cương (CSE122)"
+    />
+
+    <title>Đăng ký tài khoản — TinHocPortal (CSE122)</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="icon" href="data:," />
+  </head>
+
+  <body data-page="register" data-layout="auth" data-role="">
+    <main class="auth-shell">
+      <section class="auth-card" aria-labelledby="register-title">
+        <h1 id="register-title">Đăng ký TinHocPortal</h1>
+
+        <p class="text-muted">
+          Tạo tài khoản sinh viên để lưu tiến độ và nộp bài thực hành. Đây là bản demo, hãy dùng mật
+          khẩu thử nghiệm.
+        </p>
+
+        <!-- Biểu mẫu đăng ký -->
+        <form id="register-form" method="post">
+          <!-- Họ và tên -->
+          <div class="form-group">
+            <label class="form-label" for="reg-name"> Họ và tên * </label>
+
+            <input
+              id="reg-name"
+              name="name"
+              type="text"
+              class="form-control"
+              autocomplete="name"
+              placeholder="Nguyễn Văn A"
+              required
+            />
+          </div>
+
+          <!-- Email -->
+          <div class="form-group">
+            <label class="form-label" for="reg-email"> Email * </label>
+
+            <input
+              id="reg-email"
+              name="email"
+              type="email"
+              class="form-control"
+              autocomplete="email"
+              placeholder="tensv@tinhocportal.edu.vn"
+              required
+            />
+          </div>
+
+          <!-- Mã sinh viên và lớp học phần -->
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label class="form-label" for="reg-code"> Mã sinh viên </label>
+
+              <input
+                id="reg-code"
+                name="studentCode"
+                type="text"
+                class="form-control"
+                placeholder="2451060199"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-class"> Lớp học phần </label>
+
+              <input
+                id="reg-class"
+                name="className"
+                type="text"
+                class="form-control"
+                placeholder="CSE122-N01"
+              />
+            </div>
+          </div>
+
+          <!-- Mật khẩu và xác nhận mật khẩu -->
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label class="form-label" for="reg-pass"> Mật khẩu (ít nhất 6 ký tự) * </label>
+
+              <input
+                id="reg-pass"
+                name="password"
+                type="password"
+                class="form-control"
+                autocomplete="new-password"
+                placeholder="Tối thiểu 6 ký tự"
+                minlength="6"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-pass2"> Nhập lại mật khẩu * </label>
+
+              <input
+                id="reg-pass2"
+                name="confirmPassword"
+                type="password"
+                class="form-control"
+                autocomplete="new-password"
+                placeholder="Xác nhận mật khẩu"
+                minlength="6"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Nút kiểm tra thông tin -->
+          <button id="register-submit" type="submit" class="btn btn-primary" disabled>
+            Kiểm tra thông tin
+          </button>
+        </form>
+
+        <!-- Thông báo khi dữ liệu hợp lệ -->
+        <div
+          id="register-success"
+          class="alert alert-success hidden mt-2"
+          role="status"
+          tabindex="-1"
+        >
+          Thông tin hợp lệ. Tài khoản chưa được tạo.
+        </div>
+
+        <!-- Liên kết điều hướng -->
+        <p class="register-links mt-2">
+          Bằng việc đăng ký, bạn đồng ý với
+          <a href="terms.html">Điều khoản</a>
+          &amp;
+          <a href="privacy.html">Bảo mật</a>. Đã có tài khoản?
+          <a href="login.html">Đăng nhập</a>
+        </p>
+      </section>
+    </main>
+
+    <!-- Các module JavaScript dùng chung -->
+    <script src="js/seed-data.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+
+    <!-- Kiểm tra dữ liệu đăng ký -->
+    <script>
+      window.THP = window.THP || {};
+      THP.pages = THP.pages || {};
+
+      THP.pages.register = function () {
+        // Lấy các phần tử trong biểu mẫu
+        const form = document.getElementById("register-form");
+        const fullName = document.getElementById("reg-name");
+        const email = document.getElementById("reg-email");
+        const password = document.getElementById("reg-pass");
+        const confirmPassword = document.getElementById("reg-pass2");
+        const submit = document.getElementById("register-submit");
+        const success = document.getElementById("register-success");
+
+        // Xóa thông báo khi người dùng chỉnh sửa dữ liệu
+        form.addEventListener("input", () => {
+          fullName.setCustomValidity("");
+          email.setCustomValidity("");
+          password.setCustomValidity("");
+          confirmPassword.setCustomValidity("");
+
+          success.classList.add("hidden");
+        });
+
+        // Xử lý sự kiện gửi biểu mẫu
+        form.addEventListener("submit", (event) => {
+          // Ngăn trình duyệt tải lại trang
+          event.preventDefault();
+
+          // Kiểm tra họ và tên
+          if (fullName.value.trim() === "") {
+            fullName.setCustomValidity("Vui lòng nhập họ và tên.");
+
+            fullName.reportValidity();
+            return;
+          }
+
+          // Kiểm tra định dạng email
+          const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+          if (!emailPattern.test(email.value.trim())) {
+            email.setCustomValidity("Địa chỉ email không hợp lệ.");
+
+            email.reportValidity();
+            return;
+          }
+
+          // Kiểm tra độ dài mật khẩu
+          if (password.value.trim().length < 6) {
+            password.setCustomValidity("Mật khẩu phải có ít nhất 6 ký tự.");
+
+            password.reportValidity();
+            return;
+          }
+
+          // Kiểm tra mật khẩu nhập lại
+          if (password.value !== confirmPassword.value) {
+            confirmPassword.setCustomValidity("Mật khẩu nhập lại không khớp.");
+
+            confirmPassword.reportValidity();
+            return;
+          }
+
+          // Hiển thị thông báo khi dữ liệu hợp lệ
+          success.classList.remove("hidden");
+          success.focus();
+        });
+
+        // Kích hoạt nút sau khi khởi tạo JavaScript
+        submit.disabled = false;
+      };
+    </script>
+
+    <script src="js/main.js"></script>
+  </body>
+</html>

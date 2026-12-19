@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TinHocPortal — Hệ thống hỗ trợ giảng dạy và học tập môn Tin học đại cương (CSE122)" />
+  <title>Cài đặt hệ thống — TinHocPortal (CSE122)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="settings" data-layout="portal" data-role="">
+  <main>
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb"><a href="index.html">Trang chủ</a> / <span>Cài đặt</span></div>
+      <h1>Cài đặt giao diện &amp; Nguồn dữ liệu Mock API</h1>
+      <p>Tùy chỉnh chế độ Sáng/Tối, cấu hình kết nối JSON Server và bật/tắt kiểm soát quyền 403.</p>
+    </div>
+  </div>
+  <div class="grid grid-2">
+    <div class="card">
+      <h3>Cấu hình hiển thị &amp; API</h3>
+      <form id="settings-form" class="mt-2">
+        <div class="form-group">
+          <label class="form-label" for="set-theme">Giao diện hiển thị (Theme)</label>
+          <select id="set-theme" class="form-select">
+            <option value="light">☀️ Chế độ Sáng (Light Mode)</option>
+            <option value="dark">🌙 Chế độ Tối (Dark Mode)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="set-api-mode">Chế độ lưu trữ dữ liệu</label>
+          <select id="set-api-mode" class="form-select">
+            <option value="local">LocalStorage (Tự động nạp từ db.json — chạy offline)</option>
+            <option value="json-server">LocalStorage + Đồng bộ JSON Server (npm run api)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="set-api-url">URL JSON Server</label>
+          <input id="set-api-url" class="form-control mono" value="http://localhost:3001" />
+        </div>
+        <div class="form-group">
+          <label style="display:flex;gap:0.5rem;align-items:center;cursor:pointer;">
+            <input type="checkbox" id="set-role-guard" />
+            <span>Bật kiểm tra quyền nghiêm ngặt (chuyển sang <code>403.html</code> khi mở trang khác vai trò)</span>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary">💾 Lưu cài đặt</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Quản lý dữ liệu mẫu (db.json)</h3>
+      <p>Nếu bạn đã thử thêm/sửa/xóa nhiều bản ghi trong quá trình demo và muốn đưa toàn bộ dữ liệu về trạng thái gốc ban đầu:</p>
+      <button class="btn btn-danger" id="set-reset-db">↻ Khôi phục dữ liệu gốc db.json</button>
+      <div class="alert alert-info mt-3">
+        <span>ℹ️</span>
+        <div>Mẹo khi bảo vệ đồ án: Bạn có thể bật tùy chọn <strong>Kiểm tra quyền nghiêm ngặt</strong> để demo màn hình <code>403.html</code> khi giảng viên kiểm tra phân quyền.</div>
+      </div>
+    </div>
+  </div>
+</main>
+  <script src="js/seed-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/ai-assistant.js"></script>
+  <script src="js/modules/pages-common.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

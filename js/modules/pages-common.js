@@ -6,6 +6,13 @@
   window.THP.pages = window.THP.pages || {};
 
   const { escapeHtml, statusBadge, formatDate, toast, setFieldError, applyTheme } = window.THP.ui;
+  const safeList = (name) => {
+    try {
+      return window.THP.api.list(name) || [];
+    } catch {
+      return [];
+    }
+  };
 
   window.THP.pages["login"] = function () {
     const form = document.getElementById("login-form");
@@ -164,7 +171,7 @@
   window.THP.pages["notifications"] = function () {
     const root = document.getElementById("notif-list-root");
     const render = () => {
-      const list = window.THP.api.list("notifications");
+      const list = safeList("notifications");
       if (!list.length) {
         root.innerHTML = window.THP.ui.renderStatePlaceholder("empty");
         return;
@@ -198,7 +205,7 @@
       });
     };
     document.getElementById("btn-mark-all-read")?.addEventListener("click", () => {
-      window.THP.api.list("notifications").forEach((n) => window.THP.api.update("notifications", n.id, { read: true }));
+      safeList("notifications").forEach((n) => window.THP.api.update("notifications", n.id, { read: true }));
       toast("Đã đánh dấu tất cả thông báo là đã đọc.", "success");
       render();
     });
@@ -212,7 +219,7 @@
     const aiToggle = document.getElementById("chat-ask-ai");
 
     const render = () => {
-      const msgs = window.THP.api.list("chatMessages").slice().reverse();
+      const msgs = safeList("chatMessages").slice().reverse();
       feed.innerHTML = msgs
         .map(
           (m) => `<div class="card mb-2" style="padding:0.9rem;${m.role === "ai" ? "border-color:rgba(79,70,229,0.45);background:rgba(79,70,229,0.04);" : ""}">

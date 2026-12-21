@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="TinHocPortal — Hệ thống hỗ trợ giảng dạy và học tập môn Tin học đại cương (CSE122)"
+    />
+    <title>Kết quả nộp bài — TinHocPortal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body data-page="student-submission-result" data-layout="portal" data-role="student">
+    <main>
+      <header class="page-header">
+        <div>
+          <p class="breadcrumb"><a href="index.html">Trang chủ</a> / Sinh viên</p>
+          <h1>Kết quả nộp bài thực hành</h1>
+          <p>Xem trạng thái, điểm và nhận xét của giảng viên.</p>
+        </div>
+      </header>
+
+      <div class="toolbar">
+        <div>
+          <label class="form-label" for="sub-status">Trạng thái</label>
+          <select class="form-select" id="sub-status">
+            <option value="">Tất cả trạng thái</option>
+            <option value="pending">Đang chờ chấm</option>
+            <option value="graded">Đã chấm</option>
+            <option value="rejected">Bị từ chối</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="sub-software">Phần mềm</label>
+          <select class="form-select" id="sub-software">
+            <option value="">Tất cả phần mềm</option>
+          </select>
+        </div>
+      </div>
+
+      <p id="sub-message" class="text-muted mb-2" role="status">Đang tải kết quả…</p>
+      <div id="sub-results" class="grid"></div>
+      <noscript>Hãy bật JavaScript để xem kết quả nộp bài.</noscript>
+    </main>
+
+    <script src="js/seed-data.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script>
+      window.THP = window.THP || {};
+      THP.pages = THP.pages || {};
+
+      THP.pages["student-submission-result"] = function () {
+        const statusFilter = document.getElementById("sub-status");
+        const softwareFilter = document.getElementById("sub-software");
+        const message = document.getElementById("sub-message");
+        const results = document.getElementById("sub-results");
+        const statuses = new Map([
+          ["pending", ["Đang chờ chấm", "badge-warning"]],
+          ["graded", ["Đã chấm", "badge-success"]],
+          ["rejected", ["Bị từ chối", "badge-danger"]],
+        ]);
+        const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium" });
+        let submissions, practices;
+
+        function element(tag, text, className = "") {
+          const node = document.createElement(tag);
+          node.textContent = text;
+          node.className = className;
+          return node;
+        }
+
+        function render() {
+          results.replaceChildren();
+          const filtered = submissions.filter((submission) => {
+            const practice = practices.get(String(submission.practiceId));
+            return (
+              (!statusFilter.value || submission.status === statusFilter.value) &&
+              (!softwareFilter.value || practice?.software === softwareFilter.value)
+            );
+          });
+
+          if (!filtered.length) {
+            message.textContent = submissions.length
+              ? "Không có bài nộp phù hợp với bộ lọc."
+              : "Bạn chưa có bài thực hành nào đã nộp.";
+            return;
+          }
+
+          message.textContent = filtered.length + " bài nộp";
+          for (const submission of filtered) {
+            const practice = practices.get(String(submission.practiceId));
+            const [label, badge] = statuses.get(submission.status) || [
+              "Chưa xác định",
+              "badge-neutral",
+            ];
+            const card = element("article", "", "card");
+            const date = new Date(submission.submittedAt || submission.createdAt || "");
+            const dateText = Number.isNaN(date.getTime())
+              ? "Chưa có ngày"
+              : dateFormat.format(date);
+            const grade =
+              submission.status === "graded" && Number.isFinite(submission.score)
+                ? submission.score + "/10"
+                : "Chưa có điểm";
+
+            card.append(
+              element("h2", practice?.title || "Bài thực hành", "mb-1"),
+              element("span", label, "badge " + badge),
+              element(
+                "p",
+                (practice?.software || "Chưa rõ phần mềm") + " · Ngày nộp " + dateText,
+                "text-muted mt-1",
+              ),
+              element("p", "Điểm: " + grade),
+              element("p", "Bài làm: " + (submission.answer || "Chưa có nội dung")),
+              element("p", "Nhận xét: " + (submission.feedback || "Chưa có nhận xét")),
+            );
+            if (submission.status === "rejected") {
+              card.append(element("p", "Hãy xem nhận xét để chỉnh sửa bài làm.", "text-muted"));
+            }
+            results.append(card);
+          }
+        }
+
+        try {
+          const student = THP.auth.getCurrentUser();
+          if (student?.role !== "student" || student.id == null) {
+            message.textContent = "Hãy đăng nhập bằng tài khoản sinh viên để xem bài nộp.";
+            return;
+          }
+
+          practices = new Map(
+            THP.api.list("practices").map((practice) => [String(practice.id), practice]),
+          );
+          submissions = THP.api
+            .list("submissions")
+            .filter(
+              (row) => row.status !== "archived" && String(row.studentId) === String(student.id),
+            )
+            .sort((a, b) =>
+              String(b.submittedAt || b.createdAt || "").localeCompare(
+                String(a.submittedAt || a.createdAt || ""),
+              ),
+            );
+          const software = new Set(
+            submissions
+              .map((row) => practices.get(String(row.practiceId))?.software)
+              .filter(Boolean),
+          );
+          for (const name of Array.from(software).sort()) {
+            softwareFilter.append(new Option(name, name));
+          }
+          statusFilter.addEventListener("change", render);
+          softwareFilter.addEventListener("change", render);
+          render();
+        } catch {
+          results.replaceChildren();
+          message.textContent = "Không tải được kết quả nộp bài. Hãy tải lại trang để thử lại.";
+        }
+      };
+    </script>
+    <script src="js/main.js"></script>
+  </body>
+</html>

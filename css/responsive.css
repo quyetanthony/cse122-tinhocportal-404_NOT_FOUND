@@ -91,3 +91,75 @@
     padding: 0 0.75rem;
   }
 }
+@media (max-width: 640px) {
+  body:is(
+    [data-page="login"],
+    [data-page="register"],
+    [data-page="forgot-password"],
+    [data-page="student-quiz"],
+    [data-page="student-submission-result"]
+  ) {
+    .topbar {
+      position: static;
+      height: auto;
+      min-height: var(--topbar-height);
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem;
+    }
+
+    .topbar-left,
+    .topbar-right {
+      min-width: 0;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .topbar-right {
+      width: 100%;
+    }
+
+    .role-switcher {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .role-switcher select {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .auth-shell,
+    .portal-shell,
+    .auth-card .grid-2 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .auth-shell {
+      min-height: 0;
+      padding: 1rem;
+    }
+
+    .auth-card,
+    .toolbar > div {
+      min-width: 0;
+    }
+
+    .auth-card {
+      padding: clamp(1rem, 5vw, 2rem);
+    }
+
+    .portal-main {
+      overflow-wrap: anywhere;
+    }
+
+    .portal-main .btn {
+      white-space: normal;
+    }
+
+    .sidebar {
+      top: 0;
+      height: 100dvh;
+    }
+  }
+}

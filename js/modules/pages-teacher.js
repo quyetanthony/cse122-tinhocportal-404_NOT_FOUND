@@ -6,12 +6,19 @@
   window.THP.pages = window.THP.pages || {};
 
   const { escapeHtml, softwareBadge, statusBadge, formatDate, toast, setFieldError, attachStateControls } = window.THP.ui;
+  const safeList = (name) => {
+    try {
+      return window.THP.api.list(name) || [];
+    } catch {
+      return [];
+    }
+  };
 
   window.THP.pages["teacher-dashboard"] = function () {
-    const subs = window.THP.api.list("submissions");
-    const practices = window.THP.api.list("practices");
-    const lessons = window.THP.api.list("lessons");
-    const classes = window.THP.api.list("classes");
+    const subs = safeList("submissions");
+    const practices = safeList("practices");
+    const lessons = safeList("lessons");
+    const classes = safeList("classes");
     const pendingSubs = subs.filter((s) => s.status === "pending");
 
     const kpiEl = document.getElementById("teacher-kpis");
@@ -388,8 +395,8 @@
 
   window.THP.pages["teacher-class-management"] = function () {
     const root = document.getElementById("class-mgmt-root");
-    const classes = window.THP.api.list("classes");
-    const students = window.THP.api.list("users").filter((u) => u.role === "student");
+    const classes = safeList("classes");
+    const students = safeList("users").filter((u) => u.role === "student");
     if (root) {
       root.innerHTML = `
         <div class="grid grid-3 mb-3">
@@ -423,7 +430,7 @@
     const form = document.getElementById("ann-form");
     const root = document.getElementById("ann-list");
     const render = () => {
-      const list = window.THP.api.list("announcements");
+      const list = safeList("announcements");
       root.innerHTML = list
         .map(
           (a) => `<article class="card mb-2">

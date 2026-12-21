@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TinHocPortal — Hệ thống hỗ trợ giảng dạy và học tập môn Tin học đại cương (CSE122)" />
+  <title>Tra cứu tổ hợp phím tắt — TinHocPortal (CSE122)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="visitor-shortcuts-guide" data-layout="public" data-role="visitor">
+  <main class="container mt-4">
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb"><a href="index.html">Trang chủ</a> / <span>Tra cứu phím tắt</span></div>
+      <h1>Cẩm nang Tổ hợp Phím tắt Tin học đại cương</h1>
+      <p>Tìm nhanh tổ hợp phím tăng tốc độ soạn thảo Word, tính toán Excel, trình chiếu PowerPoint và Windows 11.</p>
+    </div>
+  </div>
+  <div class="toolbar">
+    <input id="sc-search" type="search" class="form-control search-box" placeholder="Tìm theo mô tả hoặc phím (VD: Ctrl, VLOOKUP, chụp màn hình)..." />
+    <select id="sc-sw" class="form-select" style="max-width:220px;">
+      <option value="ALL">Tất cả phần mềm</option>
+      <option value="Word">Word</option>
+      <option value="Excel">Excel</option>
+      <option value="PowerPoint">PowerPoint</option>
+      <option value="Windows">Windows</option>
+      <option value="Security">An toàn TT</option>
+    </select>
+  </div>
+  <div id="sc-list"></div>
+</main>
+  <script src="js/seed-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/ai-assistant.js"></script>
+  <script src="js/modules/pages-visitor.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

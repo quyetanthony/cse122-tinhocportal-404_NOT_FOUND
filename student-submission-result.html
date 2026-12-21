@@ -121,7 +121,7 @@
               ),
               element("p", "Điểm: " + grade),
               element("p", "Bài làm: " + (submission.answer || "Chưa có nội dung")),
-              element("p", "Nhận xét: " + (submission.feedback || "Chưa có nhận xét")),
+              element("p", "Nhận xét: " + (submission.teacherFeedback?.trim() || submission.feedback?.trim() || "Chưa có nhận xét")),
             );
             if (submission.status === "rejected") {
               card.append(element("p", "Hãy xem nhận xét để chỉnh sửa bài làm.", "text-muted"));

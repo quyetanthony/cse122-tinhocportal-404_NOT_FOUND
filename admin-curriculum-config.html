@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TinHocPortal — Hệ thống hỗ trợ giảng dạy và học tập môn Tin học đại cương (CSE122)" />
+  <title>Cấu hình chương trình &amp; Danh mục phần mềm — TinHocPortal (CSE122)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="task09" data-page="admin-curriculum-config" data-layout="portal" data-role="admin">
+  <main>
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb"><a href="admin-dashboard.html">Quản trị viên</a> / <span>Cấu hình khóa học</span></div>
+      <h1>Cấu hình chương trình học &amp; Danh mục phần mềm</h1>
+      <p>Quản lý danh sách chương học (<code>chapters</code>) và danh mục phần mềm đào tạo (<code>softwareTitles</code>), hỗ trợ thêm, sửa, lưu trữ và khôi phục.</p>
+    </div>
+  </div>
+  <div class="grid grid-2 mb-3">
+    <div class="card">
+      <h2 id="ch-heading">➕ Thêm chương học mới</h2>
+      <form id="chapter-form" class="mt-2">
+        <div class="grid grid-2">
+          <div class="form-group"><label class="form-label" for="ch-code">Mã chương *</label><input id="ch-code" class="form-control mono" placeholder="CH07" required /></div>
+          <div class="form-group"><label class="form-label" for="ch-sw">Phần mềm chính</label><select id="ch-sw" class="form-select"><option value="">Chưa chọn</option></select></div>
+        </div>
+        <div class="form-group"><label class="form-label" for="ch-title">Tên chương *</label><input id="ch-title" class="form-control" placeholder="VD: Ứng dụng AI tạo sinh trong học tập" required /></div>
+        <div class="grid grid-2">
+          <div class="form-group"><label class="form-label" for="ch-hours">Số giờ dự kiến</label><input id="ch-hours" type="number" class="form-control" value="4" min="1" /></div>
+          <div class="form-group"><label class="form-label" for="ch-desc">Mô tả ngắn</label><input id="ch-desc" class="form-control" placeholder="Mục tiêu chương..." /></div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="ch-submit">Lưu chương học</button>
+        <button type="button" id="ch-cancel" class="btn btn-secondary" hidden>Hủy sửa</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2 id="sw-heading">🧩 Thêm danh mục phần mềm</h2>
+      <form id="software-form" class="mt-2">
+        <div class="grid grid-2">
+          <div class="form-group"><label class="form-label" for="sw-code">Mã phần mềm *</label><input id="sw-code" class="form-control" placeholder="VD: Canva" required /></div>
+          <div class="form-group"><label class="form-label" for="sw-name">Tên đầy đủ *</label><input id="sw-name" class="form-control" placeholder="VD: Canva Thiết kế trực quan" required /></div>
+        </div>
+        <div class="form-group"><label class="form-label" for="sw-desc">Mô tả vai trò trong môn học</label><textarea id="sw-desc" class="form-textarea" rows="3" placeholder="Công cụ hỗ trợ thiết kế poster, slide, infographic..."></textarea></div>
+        <button type="submit" class="btn btn-secondary" id="sw-submit">Thêm phần mềm</button>
+        <button type="button" id="sw-cancel" class="btn btn-secondary" hidden>Hủy sửa</button>
+      </form>
+    </div>
+  </div>
+  <h2 class="mb-1">Danh sách chương học (chapters)</h2>
+  <div id="curriculum-chapters-root" class="mb-4"></div>
+  <h2 class="mb-1">Danh mục phần mềm (softwareTitles)</h2>
+  <div id="curriculum-software-root"></div>
+</main>
+  <script src="js/seed-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/ai-assistant.js"></script>
+  <script src="js/modules/pages-admin.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

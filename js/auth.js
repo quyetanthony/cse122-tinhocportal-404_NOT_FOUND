@@ -18,7 +18,8 @@
     visitor: "visitor-course-overview.html",
     student: "student-dashboard.html",
     teacher: "teacher-dashboard.html",
-    admin: "admin-dashboard.html"
+    // TODO(TASK-09): đổi thành "admin-dashboard.html" ngay khi gộp nhánh feature/sv2-admin-portal
+    admin: "profile.html"
   });
   const ROLE_LABELS = Object.freeze({
     visitor: "Khách", student: "Sinh viên",

@@ -8,7 +8,7 @@
     const byId = (id) => document.getElementById(id);
     const chapter = byId("chapter");
     // Dùng lịch sử ngay trên trang để cả liên kết ở thanh bên cũng hoạt động.
-    const historyLink = document.querySelector('a[href="student-quiz-history.html"]');
+    const historyLink = document.querySelector('a[href="student-quiz.html#quiz-history"]');
     if (historyLink) historyLink.href = "#quiz-history";
     const secondsPerQuestion = 60;
     let bank, chapters, student, questions, answers, title;

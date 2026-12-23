@@ -21,17 +21,18 @@
   </div>
   <div class="card mb-3">
     <form id="lesson-form">
-      <div class="grid grid-3">
-        <div class="form-group"><label class="form-label" for="ls-title">Tên bài giảng *</label><input id="ls-title" class="form-control" placeholder="VD: Sử dụng Styles và Mục lục tự động" required /></div>
-        <div class="form-group"><label class="form-label" for="ls-sw">Phần mềm</label><select id="ls-sw" class="form-select"><option value="Word">Word</option><option value="Excel">Excel</option><option value="PowerPoint">PowerPoint</option><option value="Windows">Windows</option><option value="Security">Security</option><option value="Algorithm">Algorithm</option></select></div>
-        <div class="form-group"><label class="form-label" for="ls-status">Trạng thái</label><select id="ls-status" class="form-select"><option value="published">Xuất bản</option><option value="pending">Đang chờ duyệt</option><option value="draft">Bản nháp</option></select></div>
-      </div>
       <div class="grid grid-2">
-        <div class="form-group"><label class="form-label" for="ls-duration">Thời lượng</label><input id="ls-duration" class="form-control" value="25 phút" /></div>
-        <div class="form-group"><label class="form-label" for="ls-summary">Tóm tắt ngắn</label><input id="ls-summary" class="form-control" placeholder="Ý chính sinh viên cần nhớ..." /></div>
+        <div class="form-group"><label class="form-label" for="ls-title">Tên bài giảng *</label><input id="ls-title" class="form-control" placeholder="VD: Sử dụng Styles và Mục lục tự động" required /></div>
+        <div class="form-group"><label class="form-label" for="ls-chapter">Chương học *</label><select id="ls-chapter" class="form-select"></select></div>
       </div>
+      <div class="grid grid-3">
+        <div class="form-group"><label class="form-label" for="ls-sw">Phần mềm</label><select id="ls-sw" class="form-select"><option value="Word">Word</option><option value="Excel">Excel</option><option value="PowerPoint">PowerPoint</option><option value="File Explorer">File Explorer</option><option value="Chrome">Chrome</option><option value="Scratch">Scratch</option></select></div>
+        <div class="form-group"><label class="form-label" for="ls-status">Trạng thái</label><select id="ls-status" class="form-select"><option value="published">Xuất bản</option><option value="pending">Đang chờ duyệt</option><option value="draft">Bản nháp</option></select></div>
+        <div class="form-group"><label class="form-label" for="ls-duration">Thời lượng</label><input id="ls-duration" class="form-control" value="25 phút" /></div>
+      </div>
+      <div class="form-group"><label class="form-label" for="ls-summary">Tóm tắt ngắn</label><input id="ls-summary" class="form-control" placeholder="Ý chính sinh viên cần nhớ..." /></div>
       <div class="form-group"><label class="form-label" for="ls-content">Nội dung bài giảng</label><textarea id="ls-content" class="form-textarea" rows="3" placeholder="Nội dung hướng dẫn chi tiết..."></textarea></div>
-      <button type="submit" class="btn btn-primary">💾 Lưu bài giảng</button>
+      <button type="submit" id="ls-submit-btn" class="btn btn-primary">💾 Lưu bài giảng</button>
     </form>
   </div>
   <div id="teacher-lesson-list"></div>

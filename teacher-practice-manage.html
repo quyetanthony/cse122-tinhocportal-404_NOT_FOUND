@@ -22,11 +22,24 @@
   <div class="card mb-3">
     <h3>Thêm / Chỉnh sửa bài thực hành</h3>
     <form id="practice-form" class="mt-2" novalidate>
-      <div class="grid grid-3">
+      <div class="grid grid-2">
         <div class="form-group"><label class="form-label" for="pr-title">Tiêu đề bài thực hành *</label><input id="pr-title" class="form-control" placeholder="VD: Định dạng bảng biểu trong Word" required /></div>
         <div class="form-group">
+          <label class="form-label" for="pr-chapter">Chương học *</label>
+          <select id="pr-chapter" class="form-select"></select>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group">
           <label class="form-label" for="pr-sw">Phần mềm</label>
-          <select id="pr-sw" class="form-select"><option value="Word">Word</option><option value="Excel">Excel</option><option value="PowerPoint">PowerPoint</option><option value="Windows">Windows</option></select>
+          <select id="pr-sw" class="form-select">
+            <option value="Word">Word</option>
+            <option value="Excel">Excel</option>
+            <option value="PowerPoint">PowerPoint</option>
+            <option value="File Explorer">File Explorer</option>
+            <option value="Chrome">Chrome</option>
+            <option value="Scratch">Scratch</option>
+          </select>
         </div>
         <div class="form-group">
           <label class="form-label" for="pr-diff">Mức độ</label>
@@ -43,7 +56,15 @@
   </div>
   <div class="toolbar">
     <label for="tp-sw-filter" class="form-label" style="margin:0;">Lọc phần mềm:</label>
-    <select id="tp-sw-filter" class="form-select" style="max-width:220px;"><option value="ALL">Tất cả</option><option value="Word">Word</option><option value="Excel">Excel</option><option value="PowerPoint">PowerPoint</option><option value="Windows">Windows</option></select>
+    <select id="tp-sw-filter" class="form-select" style="max-width:240px;">
+      <option value="ALL">Tất cả</option>
+      <option value="Word">Word</option>
+      <option value="Excel">Excel</option>
+      <option value="PowerPoint">PowerPoint</option>
+      <option value="File Explorer">File Explorer</option>
+      <option value="Chrome">Chrome</option>
+      <option value="Scratch">Scratch</option>
+    </select>
   </div>
   <div id="teacher-practice-table"></div>
 </main>

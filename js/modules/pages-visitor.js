@@ -1,5 +1,5 @@
 /**
- * TinHocPortal - Visitor Pages Controller (SV1 - TASK-05)
+ * TinHocPortal - Visitor & Home Pages Controller (SV1 - TASK-05)
  * Khớp 100% với THP.api, THP.ui và THP.modules.mountSimulator
  */
 (function () {
@@ -45,17 +45,68 @@
     },
   ];
 
-  function inferSoftware(item) {
-    if (item && item.software) return item.software;
-    const raw = String(item?.title || item?.id || "").toLowerCase();
+  const SOFTWARE_ALIASES = {
+    word: "Word",
+    excel: "Excel",
+    powerpoint: "PowerPoint",
+    ppt: "PowerPoint",
+    "file explorer": "File Explorer",
+    windows: "File Explorer",
+    os: "File Explorer",
+    chrome: "Chrome",
+    security: "Chrome",
+    scratch: "Scratch",
+    algorithm: "Scratch",
+  };
+
+  function canonicalSoftware(sw) {
+    const raw = String(sw || "").trim();
+    if (!raw) return "";
+    return SOFTWARE_ALIASES[raw.toLowerCase()] || raw;
+  }
+
+  function isChapterVisible(ch) {
+    return ch && ch.status !== "archived";
+  }
+
+  function isLessonVisible(l) {
+    return l && (!l.status || l.status === "published" || l.status === "active");
+  }
+
+  function isPracticeVisible(p) {
+    return p && (!p.status || p.status === "active" || p.status === "published");
+  }
+
+  function inferSoftware(item, chPractices) {
+    if (item && item.software) return canonicalSoftware(item.software);
+    if (Array.isArray(chPractices) && chPractices[0]?.software) {
+      return canonicalSoftware(chPractices[0].software);
+    }
+    const raw = `${item?.id || ""} ${item?.title || ""}`.toLowerCase();
     if (raw.includes("word") || raw.includes("ch01")) return "Word";
     if (raw.includes("excel") || raw.includes("ch02")) return "Excel";
     if (raw.includes("powerpoint") || raw.includes("ppt") || raw.includes("ch03")) return "PowerPoint";
-    if (raw.includes("hệ điều hành") || raw.includes("windows") || raw.includes("ch04")) return "Windows";
-    if (raw.includes("an toàn") || raw.includes("mạng") || raw.includes("ch05")) return "Security";
-    if (raw.includes("thuật toán") || raw.includes("ch06")) return "Algorithm";
+    if (raw.includes("hệ điều hành") || raw.includes("windows") || raw.includes("file explorer") || raw.includes("ch04")) return "File Explorer";
+    if (raw.includes("an toàn") || raw.includes("mạng") || raw.includes("chrome") || raw.includes("ch05")) return "Chrome";
+    if (raw.includes("thuật toán") || raw.includes("scratch") || raw.includes("ch06")) return "Scratch";
     return "Word";
   }
+
+  THP.pages["index"] = function () {
+    const statsEl = document.getElementById("home-stats");
+    if (!statsEl) return;
+    const chapters = (THP.api.list("chapters") || []).filter(isChapterVisible);
+    const lessons = (THP.api.list("lessons") || []).filter(isLessonVisible);
+    const practices = (THP.api.list("practices") || []).filter(isPracticeVisible);
+    const quizzes = (THP.api.list("quizzes") || []).filter((q) => q.status !== "archived");
+
+    statsEl.innerHTML = `
+      <div class="card stat-card"><div><div class="stat-label">Chương học CSE122</div><div class="stat-value">${chapters.length}</div><div class="text-muted" style="font-size:0.8rem;">Chuẩn đề cương Tin học đại cương</div></div><div class="stat-icon">📚</div></div>
+      <div class="card stat-card"><div><div class="stat-label">Bài giảng trực quan</div><div class="stat-value">${lessons.length}</div><div class="text-muted" style="font-size:0.8rem;">Kèm hoạt ảnh menu &amp; phím tắt</div></div><div class="stat-icon">🎬</div></div>
+      <div class="card stat-card"><div><div class="stat-label">Bài thực hành mô phỏng</div><div class="stat-value">${practices.length}</div><div class="text-muted" style="font-size:0.8rem;">Bấm trực tiếp trên trình duyệt</div></div><div class="stat-icon">🖥️</div></div>
+      <div class="card stat-card"><div><div class="stat-label">Câu hỏi trắc nghiệm</div><div class="stat-value">${quizzes.length}</div><div class="text-muted" style="font-size:0.8rem;">Chấm điểm &amp; giải thích tức thì</div></div><div class="stat-icon">⚡</div></div>
+    `;
+  };
 
   THP.pages["visitor-course-overview"] = function () {
     const listEl = document.getElementById("course-list");
@@ -66,19 +117,20 @@
     const esc = THP.ui.escapeHtml;
 
     function render() {
-      const chapters = [...(THP.api.list("chapters") || [])].sort(
-        (a, b) => (a.order || 0) - (b.order || 0)
-      );
-      const lessons = THP.api.list("lessons") || [];
-      const practices = THP.api.list("practices") || [];
+      const chapters = [...(THP.api.list("chapters") || [])]
+        .filter(isChapterVisible)
+        .sort((a, b) => (a.order || 0) - (b.order || 0));
+      const lessons = (THP.api.list("lessons") || []).filter(isLessonVisible);
+      const practices = (THP.api.list("practices") || []).filter(isPracticeVisible);
 
       const q = (searchEl?.value || "").trim().toLowerCase();
       const swFilter = swEl?.value || "ALL";
+      const canonicalFilter = swFilter === "ALL" ? "ALL" : canonicalSoftware(swFilter);
 
       const enriched = chapters.map((ch, idx) => {
-        const sw = inferSoftware(ch);
         const chLessons = lessons.filter((l) => String(l.chapterId) === String(ch.id));
         const chPractices = practices.filter((p) => String(p.chapterId) === String(ch.id));
+        const sw = inferSoftware(ch, chPractices);
         return {
           ...ch,
           order: ch.order || idx + 1,
@@ -89,7 +141,9 @@
       });
 
       const filtered = enriched.filter((ch) => {
-        const matchSw = swFilter === "ALL" || ch.software.toLowerCase() === swFilter.toLowerCase();
+        const matchSw =
+          canonicalFilter === "ALL" ||
+          canonicalSoftware(ch.software).toLowerCase() === canonicalFilter.toLowerCase();
         const text = [
           ch.title,
           ch.software,
@@ -117,8 +171,13 @@
       listEl.innerHTML = `
         <div class="grid grid-3">
           ${filtered
-            .map(
-              (ch) => `
+            .map((ch) => {
+              const firstPr = ch.practices[0];
+              const practiceHref = firstPr
+                ? `visitor-practice-preview.html?id=${encodeURIComponent(firstPr.id)}`
+                : `visitor-practice-preview.html?chapter=${encodeURIComponent(ch.id)}&sw=${encodeURIComponent(ch.software)}`;
+              const lessonHref = `student-lesson-view.html?chapter=${encodeURIComponent(ch.id)}`;
+              return `
             <article class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:0.85rem;">
               <div>
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.6rem;">
@@ -132,7 +191,7 @@
                         ${ch.lessons
                           .map(
                             (ls) =>
-                              `<li><strong>${esc(ls.title)}:</strong> <span class="text-muted">${esc(ls.content || "")}</span></li>`
+                              `<li><strong>${esc(ls.title)}:</strong> <span class="text-muted">${esc(ls.content || ls.summary || "")}</span></li>`
                           )
                           .join("")}
                       </ul>`
@@ -140,15 +199,15 @@
                 }
               </div>
               <div style="display:flex;gap:0.5rem;flex-wrap:wrap;padding-top:0.5rem;border-top:1px solid var(--border-color);">
-                <a href="visitor-practice-preview.html?sw=${encodeURIComponent(ch.software)}" class="btn btn-primary btn-sm">
+                <a href="${practiceHref}" class="btn btn-primary btn-sm">
                   Thử thực hành (${ch.practices.length})
                 </a>
-                <a href="student-lesson-view.html?chapterId=${encodeURIComponent(ch.id)}" class="btn btn-secondary btn-sm">
+                <a href="${lessonHref}" class="btn btn-secondary btn-sm">
                   Xem bài giảng
                 </a>
               </div>
-            </article>`
-            )
+            </article>`;
+            })
             .join("")}
         </div>
       `;
@@ -166,9 +225,10 @@
     if (!selectEl || !rootEl) return;
 
     const esc = THP.ui.escapeHtml;
-    const practices = THP.api.list("practices") || [];
+    const practices = (THP.api.list("practices") || []).filter(isPracticeVisible);
 
     if (practices.length === 0) {
+      selectEl.innerHTML = `<option value="">Chưa có bài thực hành mẫu</option>`;
       rootEl.innerHTML = THP.ui.renderStatePlaceholder("empty");
       return;
     }
@@ -181,13 +241,15 @@
       .join("");
 
     const params = new URLSearchParams(window.location.search);
-    const swParam = params.get("sw");
-    if (swParam) {
-      const found = practices.find(
-        (p) => String(p.software || "").toLowerCase() === swParam.toLowerCase()
-      );
-      if (found) selectEl.value = found.id;
-    }
+    const idParam = params.get("id");
+    const chapterParam = params.get("chapter") || params.get("chapterId");
+    const swParam = canonicalSoftware(params.get("sw"));
+
+    const found =
+      (idParam && practices.find((p) => String(p.id) === String(idParam))) ||
+      (chapterParam && practices.find((p) => String(p.chapterId) === String(chapterParam))) ||
+      (swParam && practices.find((p) => canonicalSoftware(p.software).toLowerCase() === swParam.toLowerCase()));
+    if (found) selectEl.value = found.id;
 
     function mountSelected() {
       const current =

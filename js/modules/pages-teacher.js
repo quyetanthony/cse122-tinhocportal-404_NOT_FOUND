@@ -6,6 +6,7 @@
   window.THP.pages = window.THP.pages || {};
 
   const { escapeHtml, softwareBadge, statusBadge, formatDate, toast, setFieldError, attachStateControls } = window.THP.ui;
+
   const safeList = (name) => {
     try {
       return window.THP.api.list(name) || [];
@@ -14,29 +15,160 @@
     }
   };
 
+  const SOFTWARE_ALIASES = {
+    word: "Word",
+    excel: "Excel",
+    powerpoint: "PowerPoint",
+    ppt: "PowerPoint",
+    "file explorer": "File Explorer",
+    windows: "File Explorer",
+    os: "File Explorer",
+    chrome: "Chrome",
+    security: "Chrome",
+    scratch: "Scratch",
+    algorithm: "Scratch",
+  };
+
+  function canonicalSoftware(sw) {
+    const raw = String(sw || "").trim();
+    if (!raw) return "";
+    return SOFTWARE_ALIASES[raw.toLowerCase()] || raw;
+  }
+
+  function inferSoftwareFromChapter(chapter, practices) {
+    if (!chapter) return "";
+    if (chapter.software) return canonicalSoftware(chapter.software);
+    const linkedPractice = (practices || []).find((p) => String(p.chapterId) === String(chapter.id) && p.software);
+    if (linkedPractice) return canonicalSoftware(linkedPractice.software);
+    const raw = `${chapter.id || ""} ${chapter.title || ""}`.toLowerCase();
+    if (raw.includes("word") || raw.includes("ch01")) return "Word";
+    if (raw.includes("excel") || raw.includes("ch02")) return "Excel";
+    if (raw.includes("powerpoint") || raw.includes("ppt") || raw.includes("ch03")) return "PowerPoint";
+    if (raw.includes("hệ điều hành") || raw.includes("windows") || raw.includes("file explorer") || raw.includes("ch04")) return "File Explorer";
+    if (raw.includes("mạng") || raw.includes("an toàn") || raw.includes("chrome") || raw.includes("ch05")) return "Chrome";
+    if (raw.includes("thuật toán") || raw.includes("scratch") || raw.includes("ch06")) return "Scratch";
+    return "";
+  }
+
+  function getActiveChapters() {
+    return safeList("chapters")
+      .filter((c) => c.status !== "archived")
+      .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+  }
+
+  function getActiveSoftwareList() {
+    const rows = safeList("softwareTitles").filter((s) => s.status !== "archived");
+    if (rows.length) return rows;
+    return [
+      { id: "sw01", name: "Word" },
+      { id: "sw02", name: "Excel" },
+      { id: "sw03", name: "PowerPoint" },
+      { id: "sw04", name: "File Explorer" },
+      { id: "sw05", name: "Chrome" },
+      { id: "sw06", name: "Scratch" },
+    ];
+  }
+
+  function populateChapterSelect(selectEl, selectedId) {
+    if (!selectEl) return;
+    const chapters = getActiveChapters();
+    selectEl.innerHTML = chapters
+      .map((ch, idx) => {
+        const prefix = ch.code ? `${ch.code}: ` : `Chương ${ch.order || idx + 1}: `;
+        return `<option value="${escapeHtml(ch.id)}">${escapeHtml(prefix + ch.title)}</option>`;
+      })
+      .join("");
+    if (selectedId && chapters.some((c) => String(c.id) === String(selectedId))) {
+      selectEl.value = String(selectedId);
+    } else if (chapters[0]) {
+      selectEl.value = String(chapters[0].id);
+    }
+  }
+
+  function populateSoftwareSelect(selectEl, includeAll = false, selectedValue = "") {
+    if (!selectEl) return;
+    const list = getActiveSoftwareList();
+    const opts = includeAll ? `<option value="ALL">Tất cả phần mềm</option>` : "";
+    selectEl.innerHTML =
+      opts +
+      list.map((s) => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join("");
+    const target = canonicalSoftware(selectedValue);
+    if (target && list.some((s) => s.name === target)) {
+      selectEl.value = target;
+    } else if (includeAll) {
+      selectEl.value = "ALL";
+    }
+  }
+
+  function enrichSubmission(s, userMap, practiceMap) {
+    const user = userMap.get(String(s.studentId));
+    const practice = practiceMap.get(String(s.practiceId));
+    const studentName = (typeof s.studentName === "string" && s.studentName.trim()) || user?.name || "Chưa rõ sinh viên";
+    const practiceTitle = (typeof s.practiceTitle === "string" && s.practiceTitle.trim()) || practice?.title || "Chưa rõ bài thực hành";
+    const software = canonicalSoftware(s.software || practice?.software || "") || "Chung";
+
+    const hasSteps =
+      s.completedSteps !== null &&
+      s.completedSteps !== undefined &&
+      s.totalSteps !== null &&
+      s.totalSteps !== undefined &&
+      Number.isFinite(Number(s.completedSteps)) &&
+      Number.isFinite(Number(s.totalSteps));
+    const stepsText = hasSteps ? `${Number(s.completedSteps)}/${Number(s.totalSteps)} bước` : "Chưa có dữ liệu";
+
+    const noteText = typeof s.note === "string" ? s.note.trim() : "";
+    const answerText = typeof s.answer === "string" ? s.answer.trim() : "";
+    const studentNote = noteText || answerText || "Chưa có ghi chú";
+    const studentNoteLabel = noteText ? "Ghi chú SV" : answerText ? "Bài làm SV" : "Ghi chú SV";
+
+    const teacherFb = typeof s.teacherFeedback === "string" ? s.teacherFeedback.trim() : "";
+    const legacyFb = typeof s.feedback === "string" ? s.feedback.trim() : "";
+    const existingFeedback = teacherFb || legacyFb || "";
+
+    return {
+      ...s,
+      studentName,
+      practiceTitle,
+      software,
+      stepsText,
+      studentNote,
+      studentNoteLabel,
+      existingFeedback,
+    };
+  }
+
   window.THP.pages["teacher-dashboard"] = function () {
-    const subs = safeList("submissions");
+    const subs = safeList("submissions").filter((s) => s.status !== "archived");
     const practices = safeList("practices");
     const lessons = safeList("lessons");
     const classes = safeList("classes");
+    const users = safeList("users");
+    const students = users.filter((u) => u.role === "student" && u.status !== "disabled");
     const pendingSubs = subs.filter((s) => s.status === "pending");
+
+    const userMap = new Map(users.map((u) => [String(u.id), u]));
+    const practiceMap = new Map(practices.map((p) => [String(p.id), p]));
+
+    const openPractices = practices.filter((p) => !p.status || p.status === "active" || p.status === "published").length;
+    const publishedLessons = lessons.filter((l) => !l.status || l.status === "published" || l.status === "active").length;
 
     const kpiEl = document.getElementById("teacher-kpis");
     if (kpiEl) {
       kpiEl.innerHTML = `
-        <div class="card stat-card"><div><div class="stat-label">Lớp học phần phụ trách</div><div class="stat-value">${classes.length}</div><div class="text-muted" style="font-size:0.8rem;">125 sinh viên đang học</div></div><div class="stat-icon">👥</div></div>
+        <div class="card stat-card"><div><div class="stat-label">${classes.length ? "Lớp học phần phụ trách" : "Sinh viên đang học"}</div><div class="stat-value">${classes.length || students.length}</div><div class="text-muted" style="font-size:0.8rem;">${students.length} sinh viên hoạt động</div></div><div class="stat-icon">👥</div></div>
         <div class="card stat-card"><div><div class="stat-label">Bài nộp chờ chấm</div><div class="stat-value text-warning">${pendingSubs.length}</div><div class="text-muted" style="font-size:0.8rem;"><a href="teacher-grading.html">Vào chấm ngay →</a></div></div><div class="stat-icon">⏳</div></div>
-        <div class="card stat-card"><div><div class="stat-label">Bài thực hành phần mềm</div><div class="stat-value">${practices.length}</div><div class="text-muted" style="font-size:0.8rem;">${practices.filter((p) => p.status === "active").length} đang mở</div></div><div class="stat-icon">🛠️</div></div>
-        <div class="card stat-card"><div><div class="stat-label">Bài giảng lý thuyết</div><div class="stat-value">${lessons.length}</div><div class="text-muted" style="font-size:0.8rem;">Kèm hoạt ảnh phím tắt</div></div><div class="stat-icon">✍️</div></div>
+        <div class="card stat-card"><div><div class="stat-label">Bài thực hành phần mềm</div><div class="stat-value">${practices.length}</div><div class="text-muted" style="font-size:0.8rem;">${openPractices} đang mở</div></div><div class="stat-icon">🛠️</div></div>
+        <div class="card stat-card"><div><div class="stat-label">Bài giảng lý thuyết</div><div class="stat-value">${lessons.length}</div><div class="text-muted" style="font-size:0.8rem;">${publishedLessons} đã xuất bản</div></div><div class="stat-icon">✍️</div></div>
       `;
     }
 
     const recentEl = document.getElementById("teacher-pending-list");
     if (recentEl) {
-      recentEl.innerHTML = pendingSubs.length
+      const enrichedPending = pendingSubs.map((s) => enrichSubmission(s, userMap, practiceMap));
+      recentEl.innerHTML = enrichedPending.length
         ? `<div class="table-wrap"><table class="data-table">
             <thead><tr><th>Sinh viên</th><th>Bài thực hành</th><th>Phần mềm</th><th>Ngày nộp</th><th>Thao tác</th></tr></thead>
-            <tbody>${pendingSubs
+            <tbody>${enrichedPending
               .map(
                 (s) => `<tr><td><strong>${escapeHtml(s.studentName)}</strong></td><td>${escapeHtml(s.practiceTitle)}</td><td>${softwareBadge(s.software)}</td><td>${formatDate(s.createdAt)}</td><td><a href="teacher-grading.html" class="btn btn-sm btn-primary">Chấm điểm</a></td></tr>`
               )
@@ -48,33 +180,47 @@
 
   window.THP.pages["teacher-practice-manage"] = function () {
     const form = document.getElementById("practice-form");
+    const chapterSel = document.getElementById("pr-chapter");
+    const swSel = document.getElementById("pr-sw");
     const swFilter = document.getElementById("tp-sw-filter");
     const root = document.getElementById("teacher-practice-table");
     let editId = null;
 
+    populateChapterSelect(chapterSel);
+    populateSoftwareSelect(swSel, false);
+    populateSoftwareSelect(swFilter, true);
+
     const render = () => {
       const sw = swFilter?.value || "ALL";
-      const list = window.THP.api.list("practices").filter((p) => sw === "ALL" || p.software === sw);
+      const chapters = safeList("chapters");
+      const chapterMap = new Map(chapters.map((c) => [String(c.id), c]));
+      const list = safeList("practices").filter(
+        (p) => sw === "ALL" || canonicalSoftware(p.software) === canonicalSoftware(sw)
+      );
       if (!list.length) {
         root.innerHTML = window.THP.ui.renderStatePlaceholder("empty");
         return;
       }
       root.innerHTML = `<div class="table-wrap"><table class="data-table">
-        <thead><tr><th>Bài thực hành</th><th>Phần mềm</th><th>Độ khó</th><th>Số bước</th><th>Trạng thái</th><th>Hành động</th></tr></thead>
+        <thead><tr><th>Bài thực hành</th><th>Chương</th><th>Phần mềm</th><th>Độ khó</th><th>Số bước</th><th>Trạng thái</th><th>Hành động</th></tr></thead>
         <tbody>${list
-          .map(
-            (p) => `<tr>
-              <td><strong>${escapeHtml(p.title)}</strong><div class="text-muted" style="font-size:0.78rem;">${escapeHtml(p.expectedResult)}</div></td>
+          .map((p) => {
+            const ch = chapterMap.get(String(p.chapterId));
+            const chLabel = ch ? ch.title : p.chapterId || "Chưa gắn chương";
+            const status = p.status || "active";
+            return `<tr>
+              <td><strong>${escapeHtml(p.title)}</strong><div class="text-muted" style="font-size:0.78rem;">${escapeHtml(p.expectedResult || "")}</div></td>
+              <td style="font-size:0.84rem;">${escapeHtml(chLabel)}</td>
               <td>${softwareBadge(p.software)}</td>
-              <td>${escapeHtml(p.difficulty)}</td>
+              <td>${escapeHtml(p.difficulty || "Cơ bản")}</td>
               <td>${(p.steps || []).length} bước</td>
-              <td>${statusBadge(p.status)}</td>
+              <td>${statusBadge(status)}</td>
               <td style="white-space:nowrap;">
-                <button class="btn btn-sm btn-secondary" data-edit-pr="${p.id}">Sửa</button>
-                <button class="btn btn-sm ${p.status === "archived" ? "btn-success" : "btn-ghost"}" data-arch-pr="${p.id}">${p.status === "archived" ? "Khôi phục" : "Lưu trữ"}</button>
+                <button class="btn btn-sm btn-secondary" data-edit-pr="${escapeHtml(p.id)}">Sửa</button>
+                <button class="btn btn-sm ${status === "archived" ? "btn-success" : "btn-ghost"}" data-arch-pr="${escapeHtml(p.id)}">${status === "archived" ? "Khôi phục" : "Lưu trữ"}</button>
               </td>
-            </tr>`
-          )
+            </tr>`;
+          })
           .join("")}</tbody>
       </table></div>`;
 
@@ -83,22 +229,28 @@
           const item = window.THP.api.get("practices", btn.dataset.editPr);
           if (!item) return;
           editId = item.id;
-          document.getElementById("pr-title").value = item.title;
-          document.getElementById("pr-sw").value = item.software;
-          document.getElementById("pr-diff").value = item.difficulty;
-          document.getElementById("pr-expected").value = item.expectedResult;
-          document.getElementById("pr-steps").value = (item.steps || []).map((s) => `${s.tab}|${s.action}|${s.text}`).join("\n");
+          document.getElementById("pr-title").value = item.title || "";
+          populateChapterSelect(chapterSel, item.chapterId);
+          populateSoftwareSelect(swSel, false, item.software);
+          document.getElementById("pr-diff").value = item.difficulty || "Cơ bản";
+          document.getElementById("pr-expected").value = item.expectedResult || "";
+          document.getElementById("pr-steps").value = (item.steps || [])
+            .map((s) => `${s.tab || "Home"}|${s.action || ""}|${s.text || ""}`)
+            .join("\n");
           document.getElementById("pr-submit-btn").textContent = "💾 Cập nhật bài thực hành";
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          window.scrollTo?.({ top: 0, behavior: "smooth" });
         });
       });
 
       root.querySelectorAll("[data-arch-pr]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const item = window.THP.api.get("practices", btn.dataset.archPr);
+          if (!item) return;
           const next = item.status === "archived" ? "active" : "archived";
           window.THP.api.update("practices", item.id, { status: next });
-          window.THP.api.logAction("ARCHIVE_PRACTICE", item.id, `Chuyển trạng thái sang ${next}`);
+          try {
+            window.THP.api.logAction("ARCHIVE_PRACTICE", item.id, `Chuyển trạng thái sang ${next}`);
+          } catch {}
           toast(next === "archived" ? "📦 Đã lưu trữ bài thực hành." : "✓ Đã khôi phục bài thực hành.", "info");
           render();
         });
@@ -117,25 +269,49 @@
       if (expEl.value.trim().length < 5) ok = false;
       if (!ok) return;
 
+      const activeChapters = getActiveChapters();
+      const existingItem = editId ? window.THP.api.get("practices", editId) : null;
+      const chosenChapterId =
+        (chapterSel && chapterSel.value) ||
+        existingItem?.chapterId ||
+        activeChapters[0]?.id ||
+        "ch01";
+
+      if (!safeList("chapters").some((c) => String(c.id) === String(chosenChapterId))) {
+        toast("Vui lòng chọn một chương học hợp lệ.", "warning");
+        return;
+      }
+
+      const swName = canonicalSoftware(swSel?.value || "Word");
+      const swObj = getActiveSoftwareList().find((s) => canonicalSoftware(s.name) === swName);
+
       const parsedSteps = stepsEl.value
         .split("\n")
         .map((line) => line.trim())
         .filter(Boolean)
         .map((line, i) => {
           const parts = line.split("|");
-          return { id: i + 1, tab: (parts[0] || "Home").trim(), action: (parts[1] || "bold").trim(), text: (parts[2] || line).trim() };
+          return {
+            id: i + 1,
+            tab: (parts[0] || "Home").trim(),
+            action: (parts[1] || "bold").trim(),
+            text: (parts[2] || line).trim(),
+          };
         });
 
       const payload = {
-        chapterId: "ch-2",
-        software: document.getElementById("pr-sw").value,
-        difficulty: document.getElementById("pr-diff").value,
-        duration: "15 phút",
+        chapterId: chosenChapterId,
+        softwareTitleId: swObj?.id || existingItem?.softwareTitleId || null,
+        software: swName,
+        difficulty: document.getElementById("pr-diff").value || "Cơ bản",
+        duration: existingItem?.duration || "15 phút",
         title: titleEl.value.trim(),
         description: expEl.value.trim(),
         expectedResult: expEl.value.trim(),
-        status: "active",
-        steps: parsedSteps.length ? parsedSteps : [{ id: 1, tab: "Home", action: "bold", text: "Thực hiện thao tác cơ bản trên tab Home." }],
+        status: existingItem?.status || "active",
+        steps: parsedSteps.length
+          ? parsedSteps
+          : [{ id: 1, tab: "Home", action: "bold", text: "Thực hiện thao tác cơ bản trên tab Home." }],
       };
 
       if (editId) {
@@ -148,6 +324,8 @@
         toast("✓ Đã tạo bài thực hành phần mềm mới!", "success");
       }
       form.reset();
+      populateChapterSelect(chapterSel);
+      populateSoftwareSelect(swSel, false);
       render();
     });
 
@@ -158,48 +336,76 @@
 
   window.THP.pages["teacher-lesson-manage"] = function () {
     const form = document.getElementById("lesson-form");
+    const chapterSel = document.getElementById("ls-chapter");
+    const swSel = document.getElementById("ls-sw");
     const root = document.getElementById("teacher-lesson-list");
     let editId = null;
 
+    populateChapterSelect(chapterSel);
+    populateSoftwareSelect(swSel, false);
+
     const render = () => {
-      const list = window.THP.api.list("lessons");
+      const list = safeList("lessons");
+      const chapters = safeList("chapters");
+      const practices = safeList("practices");
+      const chapterMap = new Map(chapters.map((c) => [String(c.id), c]));
+
+      if (!list.length) {
+        root.innerHTML = window.THP.ui.renderStatePlaceholder("empty");
+        return;
+      }
+
       root.innerHTML = `<div class="table-wrap"><table class="data-table">
-        <thead><tr><th>Bài giảng</th><th>Phần mềm</th><th>Thời lượng</th><th>Trạng thái</th><th>Hành động</th></tr></thead>
+        <thead><tr><th>Bài giảng</th><th>Chương</th><th>Phần mềm</th><th>Thời lượng</th><th>Trạng thái</th><th>Hành động</th></tr></thead>
         <tbody>${list
-          .map(
-            (l) => `<tr>
-              <td><strong>${escapeHtml(l.title)}</strong><div class="text-muted" style="font-size:0.78rem;">${escapeHtml(l.summary)}</div></td>
-              <td>${softwareBadge(l.software)}</td>
-              <td>${escapeHtml(l.duration)}</td>
-              <td>${statusBadge(l.status)}</td>
+          .map((l) => {
+            const ch = chapterMap.get(String(l.chapterId));
+            const sw = canonicalSoftware(l.software) || inferSoftwareFromChapter(ch, practices) || "Chung";
+            const status = l.status || "published";
+            const subtitle = (l.summary || l.content || "").trim();
+            return `<tr>
+              <td><strong>${escapeHtml(l.title)}</strong><div class="text-muted" style="font-size:0.78rem;">${escapeHtml(subtitle)}</div></td>
+              <td style="font-size:0.84rem;">${escapeHtml(ch ? ch.title : l.chapterId || "Chưa gắn chương")}</td>
+              <td>${softwareBadge(sw)}</td>
+              <td>${escapeHtml(l.duration || "15 phút")}</td>
+              <td>${statusBadge(status)}</td>
               <td style="white-space:nowrap;">
-                <button class="btn btn-sm btn-secondary" data-edit-ls="${l.id}">Sửa</button>
-                <button class="btn btn-sm btn-outline" data-pub-ls="${l.id}">${l.status === "published" ? "Chuyển chờ" : "Xuất bản"}</button>
+                <button class="btn btn-sm btn-secondary" data-edit-ls="${escapeHtml(l.id)}">Sửa</button>
+                <button class="btn btn-sm btn-outline" data-pub-ls="${escapeHtml(l.id)}">${status === "published" ? "Chuyển chờ" : "Xuất bản"}</button>
               </td>
-            </tr>`
-          )
+            </tr>`;
+          })
           .join("")}</tbody>
       </table></div>`;
 
       root.querySelectorAll("[data-edit-ls]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const item = window.THP.api.get("lessons", btn.dataset.editLs);
+          if (!item) return;
+          const ch = chapterMap.get(String(item.chapterId));
+          const sw = canonicalSoftware(item.software) || inferSoftwareFromChapter(ch, practices) || "Word";
           editId = item.id;
-          document.getElementById("ls-title").value = item.title;
-          document.getElementById("ls-sw").value = item.software;
-          document.getElementById("ls-duration").value = item.duration;
-          document.getElementById("ls-status").value = item.status;
-          document.getElementById("ls-summary").value = item.summary;
-          document.getElementById("ls-content").value = item.content;
+          document.getElementById("ls-title").value = item.title || "";
+          populateChapterSelect(chapterSel, item.chapterId);
+          populateSoftwareSelect(swSel, false, sw);
+          document.getElementById("ls-duration").value = item.duration || "15 phút";
+          document.getElementById("ls-status").value = item.status || "published";
+          document.getElementById("ls-summary").value = item.summary || "";
+          document.getElementById("ls-content").value = item.content || "";
+          const submitBtn = document.getElementById("ls-submit-btn");
+          if (submitBtn) submitBtn.textContent = "💾 Cập nhật bài giảng";
+          window.scrollTo?.({ top: 0, behavior: "smooth" });
         });
       });
 
       root.querySelectorAll("[data-pub-ls]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const item = window.THP.api.get("lessons", btn.dataset.pubLs);
-          const next = item.status === "published" ? "pending" : "published";
+          if (!item) return;
+          const currentStatus = item.status || "published";
+          const next = currentStatus === "published" ? "pending" : "published";
           window.THP.api.update("lessons", item.id, { status: next });
-          toast(`Đã cập nhật trạng thái bài giảng thành "${next}".`, "success");
+          toast(`Đã cập nhật trạng thái bài giảng thành "${next === "published" ? "Đã xuất bản" : "Đang chờ duyệt"}".`, "success");
           render();
         });
       });
@@ -213,29 +419,48 @@
         return;
       }
       setFieldError(titleEl, "");
+
+      const activeChapters = getActiveChapters();
+      const existingItem = editId ? window.THP.api.get("lessons", editId) : null;
+      const chosenChapterId =
+        (chapterSel && chapterSel.value) ||
+        existingItem?.chapterId ||
+        activeChapters[0]?.id ||
+        "ch01";
+
+      if (!safeList("chapters").some((c) => String(c.id) === String(chosenChapterId))) {
+        toast("Vui lòng chọn một chương học hợp lệ.", "warning");
+        return;
+      }
+
       const payload = {
-        chapterId: "ch-2",
-        software: document.getElementById("ls-sw").value,
+        chapterId: chosenChapterId,
+        software: canonicalSoftware(swSel?.value || "Word"),
         title: titleEl.value.trim(),
         duration: document.getElementById("ls-duration").value.trim() || "20 phút",
         author: window.THP.auth.getCurrentUser().name,
-        status: document.getElementById("ls-status").value,
+        status: document.getElementById("ls-status").value || "published",
         summary: document.getElementById("ls-summary").value.trim(),
         content: document.getElementById("ls-content").value.trim(),
-        spotlightSteps: [
+        spotlightSteps: existingItem?.spotlightSteps || [
           { menu: "Home → Định dạng", keys: ["Ctrl", "B"], desc: "Áp dụng thao tác trọng tâm của bài giảng." },
           { menu: "Insert → Đối tượng", keys: ["Alt", "N"], desc: "Chèn bảng, ảnh hoặc sơ đồ minh họa." },
         ],
       };
+
       if (editId) {
         window.THP.api.update("lessons", editId, payload);
         toast("✓ Đã cập nhật bài giảng!", "success");
         editId = null;
+        const submitBtn = document.getElementById("ls-submit-btn");
+        if (submitBtn) submitBtn.textContent = "💾 Lưu bài giảng";
       } else {
         window.THP.api.create("lessons", payload);
         toast("✓ Đã lưu bài giảng mới!", "success");
       }
       form.reset();
+      populateChapterSelect(chapterSel);
+      populateSoftwareSelect(swSel, false);
       render();
     });
 
@@ -249,58 +474,109 @@
 
     const render = () => {
       const st = statusSel?.value || "ALL";
-      const list = window.THP.api.list("submissions").filter((s) => st === "ALL" || s.status === st);
+      const users = safeList("users");
+      const practices = safeList("practices");
+      const userMap = new Map(users.map((u) => [String(u.id), u]));
+      const practiceMap = new Map(practices.map((p) => [String(p.id), p]));
+
+      const list = safeList("submissions")
+        .filter((s) => s.status !== "archived" && (st === "ALL" || s.status === st))
+        .map((s) => enrichSubmission(s, userMap, practiceMap));
+
       if (!list.length) {
         root.innerHTML = window.THP.ui.renderStatePlaceholder("empty");
         return;
       }
+
       root.innerHTML = list
-        .map(
-          (s) => `<article class="card mb-2">
+        .map((s) => {
+          const scoreVal =
+            s.score !== null && s.score !== undefined && s.score !== "" && Number.isFinite(Number(s.score))
+              ? String(s.score)
+              : "";
+          return `<article class="card mb-2">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.75rem;">
-              <div>
-                <div style="display:flex;gap:0.45rem;align-items:center;margin-bottom:0.35rem;">
+              <div style="flex:1;min-width:240px;">
+                <div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;margin-bottom:0.35rem;">
                   ${softwareBadge(s.software)}
                   ${statusBadge(s.status)}
                   <span class="text-muted" style="font-size:0.8rem;">Nộp ngày ${formatDate(s.createdAt)}</span>
                 </div>
                 <h3>${escapeHtml(s.studentName)} — ${escapeHtml(s.practiceTitle)}</h3>
-                <p style="font-size:0.86rem;">Hoàn thành: <strong>${s.completedSteps}/${s.totalSteps} bước</strong> · Ghi chú SV: <em>"${escapeHtml(s.note)}"</em></p>
+                <p style="font-size:0.86rem;margin-bottom:0.25rem;">Hoàn thành: <strong>${escapeHtml(s.stepsText)}</strong> · ${escapeHtml(s.studentNoteLabel)}: <em>"${escapeHtml(s.studentNote)}"</em></p>
               </div>
               <div style="min-width:280px;flex:0 1 340px;">
                 <div style="display:flex;gap:0.5rem;margin-bottom:0.5rem;">
-                  <input type="number" min="0" max="10" step="0.5" class="form-control" id="score-${s.id}" value="${s.score ?? 8.5}" placeholder="Điểm (0-10)" aria-label="Điểm số" />
-                  <select class="form-select" id="st-${s.id}" aria-label="Trạng thái chấm">
-                    <option value="graded" ${s.status === "graded" ? "selected" : ""}>✓ Đạt / Hoàn thành</option>
+                  <input type="number" min="0" max="10" step="0.5" class="form-control" id="score-${escapeHtml(s.id)}" value="${escapeHtml(scoreVal)}" placeholder="Nhập điểm (0–10)" aria-label="Điểm số" />
+                  <select class="form-select" id="st-${escapeHtml(s.id)}" aria-label="Trạng thái chấm">
+                    <option value="graded" ${s.status === "graded" ? "selected" : ""}>✓ Đạt / Đã chấm</option>
                     <option value="rejected" ${s.status === "rejected" ? "selected" : ""}>✕ Từ chối (Nộp lại)</option>
                     <option value="pending" ${s.status === "pending" ? "selected" : ""}>⏳ Giữ chờ chấm</option>
                   </select>
                 </div>
-                <textarea class="form-textarea" rows="2" id="fb-${s.id}" placeholder="Nhận xét chi tiết cho sinh viên...">${escapeHtml(s.teacherFeedback || "")}</textarea>
-                <button class="btn btn-sm btn-primary mt-1" data-save-grade="${s.id}" style="width:100%;">💾 Lưu kết quả chấm</button>
+                <textarea class="form-textarea" rows="2" id="fb-${escapeHtml(s.id)}" placeholder="Nhận xét chi tiết cho sinh viên...">${escapeHtml(s.existingFeedback)}</textarea>
+                <button class="btn btn-sm btn-primary mt-1" data-save-grade="${escapeHtml(s.id)}" style="width:100%;">💾 Lưu kết quả chấm</button>
               </div>
             </div>
-          </article>`
-        )
+          </article>`;
+        })
         .join("");
 
       root.querySelectorAll("[data-save-grade]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.dataset.saveGrade;
-          const score = Number(document.getElementById(`score-${id}`).value);
+          const rawScore = document.getElementById(`score-${id}`).value.trim();
           const status = document.getElementById(`st-${id}`).value;
           const fb = document.getElementById(`fb-${id}`).value.trim();
-          if (Number.isNaN(score) || score < 0 || score > 10) {
-            toast("Điểm phải nằm trong khoảng 0 đến 10!", "danger");
-            return;
+
+          let score = null;
+          if (status === "graded") {
+            if (rawScore === "") {
+              toast("Vui lòng nhập điểm từ 0 đến 10 trước khi lưu trạng thái Đạt / Đã chấm!", "danger");
+              return;
+            }
+            const parsed = Number(rawScore);
+            if (!Number.isFinite(parsed) || parsed < 0 || parsed > 10) {
+              toast("Điểm phải nằm trong khoảng 0 đến 10!", "danger");
+              return;
+            }
+            score = parsed;
+          } else {
+            if (status === "rejected" && fb.length < 5) {
+              toast("Khi từ chối bài nộp, vui lòng ghi rõ nhận xét lý do (>= 5 ký tự).", "warning");
+              return;
+            }
+            if (rawScore !== "") {
+              const parsed = Number(rawScore);
+              if (!Number.isFinite(parsed) || parsed < 0 || parsed > 10) {
+                toast("Điểm phải nằm trong khoảng 0 đến 10!", "danger");
+                return;
+              }
+              score = status === "pending" ? parsed : null;
+            }
           }
-          if (status === "rejected" && fb.length < 5) {
-            toast("Khi từ chối bài nộp, vui lòng ghi rõ nhận xét lý do (>= 5 ký tự).", "warning");
-            return;
-          }
-          window.THP.api.update("submissions", id, { score, status, teacherFeedback: fb || "Đã chấm đạt yêu cầu." });
-          window.THP.api.logAction("GRADE_SUBMISSION", id, `Chấm ${score}/10 (${status})`);
-          toast(`✓ Đã lưu điểm ${score}/10 và gửi phản hồi cho sinh viên!`, "success");
+
+          const reviewer = window.THP.auth.getCurrentUser();
+          window.THP.api.update("submissions", id, {
+            score,
+            status,
+            reviewerId: status === "pending" ? null : reviewer?.id || null,
+            teacherFeedback: fb,
+            feedback: fb,
+          });
+          try {
+            window.THP.api.logAction(
+              "GRADE_SUBMISSION",
+              id,
+              score !== null ? `Chấm ${score}/10 (${status})` : `Cập nhật trạng thái (${status})`
+            );
+          } catch {}
+          toast(
+            score !== null
+              ? `✓ Đã lưu điểm ${score}/10 và gửi phản hồi cho sinh viên!`
+              : "✓ Đã cập nhật trạng thái bài nộp cho sinh viên!",
+            "success"
+          );
           render();
         });
       });
@@ -313,28 +589,98 @@
 
   window.THP.pages["teacher-analysis"] = function () {
     const chartEl = document.getElementById("analysis-chart");
-    const attempts = window.THP.api.list("quizAttempts");
-    const subs = window.THP.api.list("submissions");
-    const topics = ["Word", "Excel", "PowerPoint", "Windows", "Security", "Algorithm"];
+    const insightsEl = document.getElementById("analysis-insights");
+
+    const attempts = safeList("quizAttempts").filter((a) => a.status !== "archived");
+    const subs = safeList("submissions").filter((s) => s.status !== "archived");
+    const practices = safeList("practices");
+    const quizzes = safeList("quizzes");
+    const chapters = safeList("chapters");
+    const softwareList = getActiveSoftwareList();
+
+    const practiceMap = new Map(practices.map((p) => [String(p.id), p]));
+    const quizMap = new Map(quizzes.map((q) => [String(q.id), q]));
+    const chapterMap = new Map(chapters.map((c) => [String(c.id), c]));
+
+    const resolveAttemptSoftware = (a) => {
+      if (a.software) return canonicalSoftware(a.software);
+      const q = quizMap.get(String(a.quizId));
+      if (q?.software) return canonicalSoftware(q.software);
+      const chId = a.chapterId || q?.chapterId;
+      const ch = chapterMap.get(String(chId));
+      return inferSoftwareFromChapter(ch, practices);
+    };
+
+    const resolveSubSoftware = (s) => {
+      if (s.software) return canonicalSoftware(s.software);
+      const p = practiceMap.get(String(s.practiceId));
+      if (p?.software) return canonicalSoftware(p.software);
+      const ch = chapterMap.get(String(p?.chapterId));
+      return inferSoftwareFromChapter(ch, practices);
+    };
+
+    const topics = softwareList.map((s) => canonicalSoftware(s.name));
     const scores = topics.map((sw) => {
-      const vals = [
-        ...attempts.filter((a) => a.software === sw).map((a) => Number(a.score)),
-        ...subs.filter((s) => s.software === sw && s.score !== null).map((s) => Number(s.score)),
-      ];
-      const avg = vals.length ? +(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1) : 6.5;
-      return { sw, avg };
+      const attemptVals = attempts
+        .filter((a) => resolveAttemptSoftware(a) === sw && Number.isFinite(Number(a.score)))
+        .map((a) => Number(a.score));
+      const subVals = subs
+        .filter(
+          (s) =>
+            resolveSubSoftware(s) === sw &&
+            s.status === "graded" &&
+            s.score !== null &&
+            s.score !== "" &&
+            Number.isFinite(Number(s.score))
+        )
+        .map((s) => Number(s.score));
+      const vals = [...attemptVals, ...subVals];
+      const avg = vals.length ? +(vals.reduce((acc, v) => acc + v, 0) / vals.length).toFixed(1) : null;
+      return { sw, avg, count: vals.length };
     });
 
     if (chartEl) {
       chartEl.innerHTML = `<div class="bar-chart">${scores
-        .map(
-          (row) => `<div class="bar-row">
+        .map((row) => {
+          if (row.avg === null) {
+            return `<div class="bar-row">
+              <div>${softwareBadge(row.sw)}</div>
+              <div class="progress" style="height:16px;"><div class="progress-bar" style="width:0%;"></div></div>
+              <span class="text-muted" style="font-size:0.82rem;white-space:nowrap;">Chưa có dữ liệu</span>
+            </div>`;
+          }
+          const barColor =
+            row.avg < 6 ? "var(--danger-500)" : row.avg < 8 ? "var(--warning-500)" : "var(--success-500)";
+          return `<div class="bar-row">
             <div>${softwareBadge(row.sw)}</div>
-            <div class="progress" style="height:16px;"><div class="progress-bar" style="width:${row.avg * 10}%;background:${row.avg < 6 ? "var(--danger-500)" : row.avg < 8 ? "var(--warning-500)" : "var(--success-500)"};"></div></div>
-            <strong>${row.avg}/10</strong>
-          </div>`
-        )
+            <div class="progress" style="height:16px;"><div class="progress-bar" style="width:${Math.min(100, Math.max(0, row.avg * 10))}%;background:${barColor};"></div></div>
+            <strong style="white-space:nowrap;">${row.avg}/10 <span class="text-muted" style="font-weight:400;font-size:0.78rem;">(${row.count} mẫu)</span></strong>
+          </div>`;
+        })
         .join("")}</div>`;
+    }
+
+    if (insightsEl) {
+      const withData = scores.filter((r) => r.avg !== null).sort((a, b) => b.avg - a.avg);
+      const noData = scores.filter((r) => r.avg === null);
+      if (!withData.length) {
+        insightsEl.innerHTML = `<li>Chưa có dữ liệu bài đã chấm hoặc lượt làm trắc nghiệm để phân tích năng lực lớp.</li>`;
+      } else {
+        const best = withData[0];
+        const worst = withData[withData.length - 1];
+        const lowTopics = withData.filter((r) => r.avg < 6).map((r) => `${r.sw} (${r.avg}/10)`);
+        insightsEl.innerHTML = `
+          <li class="mb-1"><strong>Nhóm đạt cao nhất:</strong> ${escapeHtml(best.sw)} đạt trung bình <strong>${best.avg}/10</strong> (${best.count} lượt đánh giá).</li>
+          <li class="mb-1"><strong>Cần tập trung ôn luyện:</strong> ${
+            lowTopics.length
+              ? escapeHtml(lowTopics.join(", "))
+              : `${escapeHtml(worst.sw)} hiện thấp nhất (${worst.avg}/10)`
+          }.</li>
+          <li><strong>Độ phủ dữ liệu:</strong> Đã có điểm ở ${withData.length}/${scores.length} mảng phần mềm${
+            noData.length ? ` (chưa có mẫu ở: ${escapeHtml(noData.map((d) => d.sw).join(", "))})` : ""
+          }.</li>
+        `;
+      }
     }
   };
 
@@ -342,19 +688,24 @@
     const form = document.getElementById("quiz-manage-form");
     const root = document.getElementById("quiz-manage-list");
     const render = () => {
-      const list = window.THP.api.list("quizzes");
+      const list = safeList("quizzes");
+      const chapters = safeList("chapters");
+      const practices = safeList("practices");
+      const chapterMap = new Map(chapters.map((c) => [String(c.id), c]));
       root.innerHTML = `<div class="table-wrap"><table class="data-table">
         <thead><tr><th>Câu hỏi</th><th>Phần mềm</th><th>Đáp án đúng</th><th>Trạng thái</th><th>Hành động</th></tr></thead>
         <tbody>${list
-          .map(
-            (q) => `<tr>
+          .map((q) => {
+            const ch = chapterMap.get(String(q.chapterId));
+            const sw = canonicalSoftware(q.software) || inferSoftwareFromChapter(ch, practices) || "Chung";
+            return `<tr>
               <td style="max-width:360px;"><strong>${escapeHtml(q.question)}</strong><div class="text-muted" style="font-size:0.78rem;">💡 ${escapeHtml(q.explanation)}</div></td>
-              <td>${softwareBadge(q.software)}</td>
+              <td>${softwareBadge(sw)}</td>
               <td><span class="badge badge-success">${String.fromCharCode(65 + q.correctIndex)}</span></td>
-              <td>${statusBadge(q.status)}</td>
-              <td><button class="btn btn-sm btn-ghost" data-arch-q="${q.id}">${q.status === "archived" ? "Mở lại" : "Lưu trữ"}</button></td>
-            </tr>`
-          )
+              <td>${statusBadge(q.status || "active")}</td>
+              <td><button class="btn btn-sm btn-ghost" data-arch-q="${escapeHtml(q.id)}">${q.status === "archived" ? "Mở lại" : "Lưu trữ"}</button></td>
+            </tr>`;
+          })
           .join("")}</tbody>
       </table></div>`;
       root.querySelectorAll("[data-arch-q]").forEach((btn) => {
@@ -372,9 +723,14 @@
         toast("Câu hỏi cần ít nhất 8 ký tự.", "warning");
         return;
       }
+      const swVal = canonicalSoftware(document.getElementById("qm-sw").value);
+      const activeChapters = getActiveChapters();
+      const practices = safeList("practices");
+      const matchedCh =
+        activeChapters.find((c) => inferSoftwareFromChapter(c, practices) === swVal) || activeChapters[0];
       window.THP.api.create("quizzes", {
-        chapterId: "ch-2",
-        software: document.getElementById("qm-sw").value,
+        chapterId: matchedCh?.id || "ch01",
+        software: swVal,
         question: qText,
         options: [
           document.getElementById("qm-a").value.trim(),
@@ -418,7 +774,7 @@
             <thead><tr><th>MSSV</th><th>Họ tên</th><th>Email</th><th>Lớp</th><th>Trạng thái</th></tr></thead>
             <tbody>${students
               .map(
-                (s) => `<tr><td class="mono">${escapeHtml(s.studentCode)}</td><td><strong>${escapeHtml(s.name)}</strong></td><td>${escapeHtml(s.email)}</td><td>${escapeHtml(s.className)}</td><td>${statusBadge(s.status)}</td></tr>`
+                (s) => `<tr><td class="mono">${escapeHtml(s.studentCode || "—")}</td><td><strong>${escapeHtml(s.name)}</strong></td><td>${escapeHtml(s.email)}</td><td>${escapeHtml(s.className || "CSE122")}</td><td>${statusBadge(s.status)}</td></tr>`
               )
               .join("")}</tbody>
           </table></div>

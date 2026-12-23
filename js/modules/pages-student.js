@@ -1,6 +1,29 @@
+/**
+ * Controllers for Student Pages (Sinh viên)
+ */
 (function () {
   window.THP = window.THP || {};
   window.THP.pages = window.THP.pages || {};
+
+  const SOFTWARE_ALIASES = {
+    word: "Word",
+    excel: "Excel",
+    powerpoint: "PowerPoint",
+    ppt: "PowerPoint",
+    "file explorer": "File Explorer",
+    windows: "File Explorer",
+    os: "File Explorer",
+    chrome: "Chrome",
+    security: "Chrome",
+    scratch: "Scratch",
+    algorithm: "Scratch",
+  };
+
+  function canonicalSoftware(sw) {
+    const raw = String(sw || "").trim();
+    if (!raw) return "";
+    return SOFTWARE_ALIASES[raw.toLowerCase()] || raw;
+  }
 
   function safeList(name) {
     try {
@@ -10,66 +33,169 @@
     }
   }
 
-  window.THP.pages["student-dashboard"] = function () {
-    const chapters = safeList("chapters").filter((c) => c.status !== "archived");
-    const lessons = safeList("lessons");
-    const submissions = safeList("submissions");
-    const attempts = safeList("quizAttempts");
+  function isChapterVisible(ch) {
+    return ch && ch.status !== "archived";
+  }
 
-    const avgProgress = chapters.length
-      ? Math.round(chapters.reduce((s, c) => s + (Number(c.progress) || 0), 0) / chapters.length)
+  function isLessonVisible(l) {
+    return l && (!l.status || l.status === "published" || l.status === "active");
+  }
+
+  function isPracticeVisible(p) {
+    return p && (!p.status || p.status === "active" || p.status === "published");
+  }
+
+  function inferSoftware(item, chapters, practices) {
+    if (item && item.software) return canonicalSoftware(item.software);
+    const chId = item?.chapterId || item?.id;
+    const ch = (chapters || []).find((c) => String(c.id) === String(chId));
+    if (ch?.software) return canonicalSoftware(ch.software);
+    const pr = (practices || []).find((p) => String(p.chapterId) === String(chId) && p.software);
+    if (pr) return canonicalSoftware(pr.software);
+    const raw = `${chId || ""} ${ch?.title || ""} ${item?.title || ""}`.toLowerCase();
+    if (raw.includes("word") || raw.includes("ch01")) return "Word";
+    if (raw.includes("excel") || raw.includes("ch02")) return "Excel";
+    if (raw.includes("powerpoint") || raw.includes("ppt") || raw.includes("ch03")) return "PowerPoint";
+    if (raw.includes("hệ điều hành") || raw.includes("windows") || raw.includes("file explorer") || raw.includes("ch04")) return "File Explorer";
+    if (raw.includes("mạng") || raw.includes("an toàn") || raw.includes("chrome") || raw.includes("ch05")) return "Chrome";
+    if (raw.includes("thuật toán") || raw.includes("scratch") || raw.includes("ch06")) return "Scratch";
+    return "Word";
+  }
+
+  function groupQuizAttempts(rows) {
+    const groups = new Map();
+    for (const row of rows) {
+      const key = row.attemptId || row.id;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(row);
+    }
+    return Array.from(groups.values()).map((items) => {
+      const first = items[0];
+      const hasTotal = first.totalScore !== null && first.totalScore !== undefined && Number.isFinite(Number(first.totalScore));
+      const score = hasTotal
+        ? Number(first.totalScore)
+        : Number((items.reduce((sum, r) => sum + (Number(r.score) || 0), 0) / items.length).toFixed(1));
+      return { attemptId: first.attemptId || first.id, score, items };
+    });
+  }
+
+  function computeStudentChapterProgress(chapters, practices, quizzes, mySubmissions, myAttemptRows) {
+    const subPracticeIds = new Set(mySubmissions.map((s) => String(s.practiceId)));
+    const quizMap = new Map(quizzes.map((q) => [String(q.id), q]));
+    const attemptedChapters = new Set(
+      myAttemptRows
+        .map((a) => String(a.chapterId || quizMap.get(String(a.quizId))?.chapterId || ""))
+        .filter(Boolean)
+    );
+
+    return chapters.map((ch, idx) => {
+      const chPractices = practices.filter((p) => String(p.chapterId) === String(ch.id));
+      const didPractice = chPractices.some((p) => subPracticeIds.has(String(p.id)));
+      const didQuiz = attemptedChapters.has(String(ch.id));
+      const computedProgress = (didPractice ? 50 : 0) + (didQuiz ? 50 : 0);
+      const progress = Number.isFinite(Number(ch.progress)) && Number(ch.progress) > 0 ? Number(ch.progress) : computedProgress;
+      return {
+        ...ch,
+        code: ch.code || `Chương ${ch.order || idx + 1}`,
+        software: inferSoftware(ch, chapters, practices),
+        progress,
+      };
+    });
+  }
+
+  window.THP.pages["student-dashboard"] = function () {
+    const currentUser = window.THP.auth?.getCurrentUser?.() || { id: null };
+    const chapters = safeList("chapters")
+      .filter(isChapterVisible)
+      .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+    const lessons = safeList("lessons").filter(isLessonVisible);
+    const practices = safeList("practices").filter(isPracticeVisible);
+    const quizzes = safeList("quizzes").filter((q) => q.status !== "archived");
+
+    const mySubmissions = safeList("submissions").filter(
+      (s) => s.status !== "archived" && currentUser.id != null && String(s.studentId) === String(currentUser.id)
+    );
+    const myAttemptRows = safeList("quizAttempts").filter(
+      (a) => a.status !== "archived" && currentUser.id != null && String(a.studentId) === String(currentUser.id)
+    );
+    const groupedAttempts = groupQuizAttempts(myAttemptRows);
+
+    const enrichedChapters = computeStudentChapterProgress(chapters, practices, quizzes, mySubmissions, myAttemptRows);
+    const avgProgress = enrichedChapters.length
+      ? Math.round(enrichedChapters.reduce((sum, c) => sum + (Number(c.progress) || 0), 0) / enrichedChapters.length)
       : 0;
-    const avgQuiz = attempts.length
-      ? (attempts.reduce((s, a) => s + (Number(a.score) || 0), 0) / attempts.length).toFixed(1)
-      : "8.5";
+    const avgQuizDisplay = groupedAttempts.length
+      ? `${(groupedAttempts.reduce((sum, g) => sum + g.score, 0) / groupedAttempts.length).toFixed(1)}/10`
+      : "Chưa có";
 
     const kpiEl = document.getElementById("student-kpis");
     if (kpiEl) {
       kpiEl.innerHTML = `
-        <div class="card"><div class="text-muted" style="font-size:0.82rem;">Ti\u1ebfn \u0111\u1ed9 ch\u01b0\u01a1ng tr\u00ecnh</div><div style="font-size:1.65rem;font-weight:800;color:var(--primary-600);margin-top:4px;">${avgProgress}%</div><div class="text-muted" style="font-size:0.78rem;">${chapters.length} ch\u01b0\u01a1ng h\u1ecdc CSE122</div></div>
-        <div class="card"><div class="text-muted" style="font-size:0.82rem;">B\u00e0i gi\u1ea3ng l\u00fd thuy\u1ebft</div><div style="font-size:1.65rem;font-weight:800;margin-top:4px;">${lessons.length}</div><div class="text-muted" style="font-size:0.78rem;">K\u00e8m ho\u1ea1t \u1ea3nh ph\u00edm t\u1eaft</div></div>
-        <div class="card"><div class="text-muted" style="font-size:0.82rem;">B\u00e0i th\u1ef1c h\u00e0nh \u0111\u00e3 n\u1ed9p</div><div style="font-size:1.65rem;font-weight:800;color:#16a34a;margin-top:4px;">${submissions.length}</div><div class="text-muted" style="font-size:0.78rem;">M\u00f4 ph\u1ecfng Word/Excel/PPT</div></div>
-        <div class="card"><div class="text-muted" style="font-size:0.82rem;">\u0110i\u1ec3m tr\u1eafc nghi\u1ec7m TB</div><div style="font-size:1.65rem;font-weight:800;margin-top:4px;">${avgQuiz}/10</div><div class="text-muted" style="font-size:0.78rem;">${attempts.length} l\u01b0\u1ee3t l\u00e0m b\u00e0i</div></div>
+        <div class="card"><div class="text-muted" style="font-size:0.82rem;">Tiến độ chương trình</div><div style="font-size:1.65rem;font-weight:800;color:var(--primary-600);margin-top:4px;">${avgProgress}%</div><div class="text-muted" style="font-size:0.78rem;">${enrichedChapters.length} chương học CSE122</div></div>
+        <div class="card"><div class="text-muted" style="font-size:0.82rem;">Bài giảng đã xuất bản</div><div style="font-size:1.65rem;font-weight:800;margin-top:4px;">${lessons.length}</div><div class="text-muted" style="font-size:0.78rem;">Kèm hoạt ảnh phím tắt</div></div>
+        <div class="card"><div class="text-muted" style="font-size:0.82rem;">Bài thực hành đã nộp</div><div style="font-size:1.65rem;font-weight:800;color:#16a34a;margin-top:4px;">${mySubmissions.length}</div><div class="text-muted" style="font-size:0.78rem;">Bài của riêng bạn</div></div>
+        <div class="card"><div class="text-muted" style="font-size:0.82rem;">Điểm trắc nghiệm TB</div><div style="font-size:1.65rem;font-weight:800;margin-top:4px;">${avgQuizDisplay}</div><div class="text-muted" style="font-size:0.78rem;">${groupedAttempts.length} lượt làm bài</div></div>
       `;
     }
 
     const mmRoot = document.getElementById("student-mindmap-root");
     if (mmRoot && window.THP.modules?.mountMindmap) {
-      window.THP.modules.mountMindmap(mmRoot);
+      window.THP.modules.mountMindmap(mmRoot, { chapters: enrichedChapters });
     }
 
     const aiWeakEl = document.getElementById("student-ai-weakness");
     if (aiWeakEl) {
       aiWeakEl.innerHTML = window.THP.ai?.analyzeWeakness
-        ? window.THP.ai.analyzeWeakness(chapters, submissions)
-        : `<div><span class="ai-badge">&#10024; AI Coach</span><p style="margin-top:0.5rem;">H\u00e3y xem ho\u1ea1t \u1ea3nh menu v\u00e0 luy\u1ec7n m\u00f4 ph\u1ecfng Ribbon \u0111\u1ec3 c\u1ee7ng c\u1ed1 k\u1ef9 n\u0103ng.</p></div>`;
+        ? window.THP.ai.analyzeWeakness(enrichedChapters, mySubmissions)
+        : `<div><span class="ai-badge">&#10024; AI Coach</span><p style="margin-top:0.5rem;">Hãy xem hoạt ảnh menu và luyện mô phỏng Ribbon để củng cố kỹ năng.</p></div>`;
     }
   };
 
   function defaultSpotlightSteps(sw) {
-    if (sw === "Excel") {
+    const key = canonicalSoftware(sw);
+    if (key === "Excel") {
       return [
-        { menu: "Tab Formulas \u2192 AutoSum", keys: ["Alt", "="], desc: "T\u1ef1 \u0111\u1ed9ng ch\u00e8n h\u00e0m =SUM() t\u00ednh t\u1ed5ng d\u1ea3i \u00f4 \u0111ang ch\u1ecdn." },
-        { menu: "Tab Data \u2192 Filter", keys: ["Ctrl", "Shift", "L"], desc: "B\u1eadt b\u1ed9 l\u1ecdc nhanh tr\u00ean d\u00f2ng ti\u00eau \u0111\u1ec1 b\u1ea3ng t\u00ednh." },
-        { menu: "Tab Insert \u2192 Chart", keys: ["Alt", "F1"], desc: "T\u1ea1o nhanh bi\u1ec3u \u0111\u1ed3 c\u1ed9t tr\u1ef1c quan t\u1eeb v\u00f9ng d\u1eef li\u1ec7u." },
+        { menu: "Tab Formulas → AutoSum", keys: ["Alt", "="], desc: "Tự động chèn hàm =SUM() tính tổng dải ô đang chọn." },
+        { menu: "Tab Data → Filter", keys: ["Ctrl", "Shift", "L"], desc: "Bật bộ lọc nhanh trên dòng tiêu đề bảng tính." },
+        { menu: "Tab Insert → Chart", keys: ["Alt", "F1"], desc: "Tạo nhanh biểu đồ cột trực quan từ vùng dữ liệu." },
       ];
     }
-    if (sw === "PowerPoint") {
+    if (key === "PowerPoint") {
       return [
-        { menu: "Tab Home \u2192 New Slide", keys: ["Ctrl", "M"], desc: "Th\u00eam nhanh m\u1ed9t trang tr\u00ecnh chi\u1ebfu m\u1edbi theo b\u1ed1 c\u1ee5c hi\u1ec7n t\u1ea1i." },
-        { menu: "Tab Slide Show \u2192 From Beginning", keys: ["F5"], desc: "B\u1eaft \u0111\u1ea7u tr\u00ecnh chi\u1ebfu to\u00e0n m\u00e0n h\u00ecnh t\u1eeb slide \u0111\u1ea7u ti\u00ean." },
+        { menu: "Tab Home → New Slide", keys: ["Ctrl", "M"], desc: "Thêm nhanh một trang trình chiếu mới theo bố cục hiện tại." },
+        { menu: "Tab Slide Show → From Beginning", keys: ["F5"], desc: "Bắt đầu trình chiếu toàn màn hình từ slide đầu tiên." },
+      ];
+    }
+    if (key === "File Explorer") {
+      return [
+        { menu: "Mở File Explorer", keys: ["Win", "E"], desc: "Mở nhanh cửa sổ quản lý thư mục và tệp trên Windows." },
+        { menu: "Tab View → Sort → Name", keys: ["Alt", "V"], desc: "Sắp xếp danh sách tệp trong thư mục theo thứ tự tên A–Z." },
+      ];
+    }
+    if (key === "Chrome") {
+      return [
+        { menu: "Thanh địa chỉ trình duyệt", keys: ["Ctrl", "L"], desc: "Di chuyển nhanh con trỏ lên thanh địa chỉ để nhập hoặc kiểm tra URL." },
+        { menu: "Kiểm tra tên miền & HTTPS", keys: ["Alt", "D"], desc: "Phân biệt giao thức (https://) với phần tên miền chính (example.org)." },
+      ];
+    }
+    if (key === "Scratch") {
+      return [
+        { menu: "Nhóm Control → Lặp lại (Repeat)", keys: ["Drag"], desc: "Kéo khối vòng lặp để thực hiện lặp lại nhiều lần một nhóm lệnh." },
+        { menu: "Nhóm Motion → Di chuyển 10 bước", keys: ["Space"], desc: "Đặt khối chuyển động bên trong vòng lặp rồi chạy thử trên sân khấu." },
       ];
     }
     return [
-      { menu: "Tab Home \u2192 Bold & Center", keys: ["Ctrl", "B"], desc: "\u0110\u1ecbnh d\u1ea1ng ch\u1eef in \u0111\u1eadm cho ti\u00eau \u0111\u1ec1 v\u0103n b\u1ea3n chu\u1ea9n h\u00e0nh ch\u00ednh." },
-      { menu: "Tab Home \u2192 Justify", keys: ["Ctrl", "J"], desc: "C\u0103n \u0111\u1ec1u hai l\u1ec1 \u0111o\u1ea1n v\u0103n b\u1ea3n b\u00e1o c\u00e1o." },
-      { menu: "Tab References \u2192 Table of Contents", keys: ["Alt", "S", "T"], desc: "Ch\u00e8n m\u1ee5c l\u1ee5c t\u1ef1 \u0111\u1ed9ng t\u1eeb c\u00e1c Heading." },
+      { menu: "Tab Home → Bold & Center", keys: ["Ctrl", "B"], desc: "Định dạng chữ in đậm cho tiêu đề văn bản chuẩn hành chính." },
+      { menu: "Tab Home → Justify", keys: ["Ctrl", "J"], desc: "Căn đều hai lề đoạn văn bản báo cáo." },
+      { menu: "Tab References → Table of Contents", keys: ["Alt", "S", "T"], desc: "Chèn mục lục tự động từ các Heading." },
     ];
   }
 
   window.THP.pages["student-lesson-view"] = function () {
     const esc = window.THP.ui.escapeHtml;
-    const lessons = safeList("lessons").filter((l) => l.status !== "archived");
+    const chapters = safeList("chapters").filter(isChapterVisible);
+    const practices = safeList("practices").filter(isPracticeVisible);
+    const lessons = safeList("lessons").filter(isLessonVisible);
     const listEl = document.getElementById("lesson-sidebar-list");
     const detailEl = document.getElementById("lesson-detail-root");
     if (!listEl || !detailEl) return;
@@ -80,7 +206,7 @@
     }
 
     const params = new URLSearchParams(window.location.search);
-    const qChapter = params.get("chapter");
+    const qChapter = params.get("chapter") || params.get("chapterId");
     const qId = params.get("id");
     let current =
       lessons.find((l) => String(l.id) === String(qId)) ||
@@ -89,16 +215,17 @@
 
     function renderLesson() {
       listEl.innerHTML = lessons
-        .map(
-          (l) => `
+        .map((l) => {
+          const sw = inferSoftware(l, chapters, practices);
+          return `
           <button class="card mb-1" data-lesson-id="${esc(l.id)}" style="width:100%;text-align:left;cursor:pointer;border-color:${l.id === current.id ? "var(--primary-500)" : "var(--border-color)"};background:${l.id === current.id ? "var(--bg-subtle)" : "var(--bg-surface)"};">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-              ${window.THP.ui.softwareBadge(l.software)}
-              <span class="text-muted" style="font-size:0.75rem;">${esc(l.duration || "15 ph\u00fat")}</span>
+              ${window.THP.ui.softwareBadge(sw)}
+              <span class="text-muted" style="font-size:0.75rem;">${esc(l.duration || "15 phút")}</span>
             </div>
             <div style="font-weight:700;font-size:0.88rem;">${esc(l.title)}</div>
-          </button>`
-        )
+          </button>`;
+        })
         .join("");
 
       listEl.querySelectorAll("[data-lesson-id]").forEach((btn) => {
@@ -108,21 +235,30 @@
         });
       });
 
-      const steps = Array.isArray(current.spotlightSteps) && current.spotlightSteps.length
-        ? current.spotlightSteps
-        : defaultSpotlightSteps(current.software);
+      const currentSw = inferSoftware(current, chapters, practices);
+      const matchedPractice =
+        practices.find((p) => String(p.lessonId) === String(current.id)) ||
+        practices.find((p) => String(p.chapterId) === String(current.chapterId));
+      const practiceHref = matchedPractice
+        ? `student-practice-do.html?id=${encodeURIComponent(matchedPractice.id)}`
+        : `student-practice-do.html?chapter=${encodeURIComponent(current.chapterId || "")}`;
+
+      const steps =
+        Array.isArray(current.spotlightSteps) && current.spotlightSteps.length
+          ? current.spotlightSteps
+          : defaultSpotlightSteps(currentSw);
 
       detailEl.innerHTML = `
         <div class="card mb-2">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.5rem;">
-            ${window.THP.ui.softwareBadge(current.software)}
-            <span class="text-muted" style="font-size:0.82rem;">Th\u1eddi l\u01b0\u1ee3ng: ${esc(current.duration || "15 ph\u00fat")}</span>
+            ${window.THP.ui.softwareBadge(currentSw)}
+            <span class="text-muted" style="font-size:0.82rem;">Thời lượng: ${esc(current.duration || "15 phút")}</span>
           </div>
           <h2 style="margin-bottom:0.5rem;">${esc(current.title)}</h2>
-          <p style="line-height:1.65;">${esc(current.summary || current.content || "N\u1ed9i dung l\u00fd thuy\u1ebft tr\u1ecdng t\u00e2m k\u00e8m h\u01b0\u1edbng d\u1eabn thao t\u00e1c Ribbon v\u00e0 ph\u00edm t\u1eaft nhanh.")}</p>
+          <p style="line-height:1.65;">${esc(current.content || current.summary || "Nội dung lý thuyết trọng tâm kèm hướng dẫn thao tác Ribbon và phím tắt nhanh.")}</p>
           <div style="margin-top:0.85rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
-            <a href="student-practice-do.html" class="btn btn-sm btn-primary">&#128421;&#65039; Chuy\u1ec3n sang Th\u1ef1c h\u00e0nh m\u00f4 ph\u1ecfng</a>
-            <a href="student-quiz.html" class="btn btn-sm btn-outline">&#9889; L\u00e0m tr\u1eafc nghi\u1ec7m c\u1ee7ng c\u1ed1</a>
+            <a href="${practiceHref}" class="btn btn-sm btn-primary">&#128421;&#65039; Chuyển sang Thực hành mô phỏng</a>
+            <a href="student-quiz.html" class="btn btn-sm btn-outline">&#9889; Làm trắc nghiệm củng cố</a>
           </div>
         </div>
         <div id="lesson-spotlight-player"></div>
@@ -139,7 +275,7 @@
 
   window.THP.pages["student-practice-do"] = function () {
     const esc = window.THP.ui.escapeHtml;
-    const practices = safeList("practices").filter((p) => p.status !== "archived");
+    const practices = safeList("practices").filter(isPracticeVisible);
     const selector = document.getElementById("practice-selector");
     const simRoot = document.getElementById("practice-simulator-root");
     const summaryOut = document.getElementById("ai-summary-output");
@@ -153,10 +289,20 @@
 
     const params = new URLSearchParams(window.location.search);
     const qId = params.get("id");
-    let current = practices.find((p) => String(p.id) === String(qId)) || practices[0];
+    const qChapter = params.get("chapter") || params.get("chapterId");
+    const qSw = canonicalSoftware(params.get("sw"));
+
+    let current =
+      practices.find((p) => qId && String(p.id) === String(qId)) ||
+      practices.find((p) => qChapter && String(p.chapterId) === String(qChapter)) ||
+      practices.find((p) => qSw && canonicalSoftware(p.software) === qSw) ||
+      practices[0];
 
     selector.innerHTML = practices
-      .map((p) => `<option value="${esc(p.id)}" ${p.id === current.id ? "selected" : ""}>[${esc(p.software)}] ${esc(p.title)}</option>`)
+      .map(
+        (p) =>
+          `<option value="${esc(p.id)}" ${p.id === current.id ? "selected" : ""}>[${esc(p.software)}] ${esc(p.title)}</option>`
+      )
       .join("");
 
     function mountCurrent() {
@@ -194,8 +340,8 @@
           <div class="alert alert-warning" style="margin-top:0.75rem;">
             <span>&#9888;&#65039;</span>
             <div>
-              <strong>AI Step Advisor t\u1ea1m qu\u00e1 t\u1ea3i (M\u00f4 ph\u1ecfng tr\u1ea1ng th\u00e1i l\u1ed7i):</strong> Kh\u00f4ng th\u1ec3 ph\u1ea3n h\u1ed3i trong 3s.
-              <button type="button" class="btn btn-sm btn-primary" style="margin-left:8px;" id="btn-ai-retry-now">&#8635; Th\u1eed l\u1ea1i</button>
+              <strong>AI Step Advisor tạm quá tải (Mô phỏng trạng thái lỗi):</strong> Không thể phản hồi trong 3s.
+              <button type="button" class="btn btn-sm btn-primary" style="margin-left:8px;" id="btn-ai-retry-now">&#8635; Thử lại</button>
             </div>
           </div>`;
         const retry = document.getElementById("btn-ai-retry-now");

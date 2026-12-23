@@ -72,7 +72,8 @@
         setFieldError(emailEl, res.error);
         return;
       }
-      window.location.href = "verification-sent.html";
+      toast("✓ Đăng ký tài khoản thành công!", "success");
+      window.location.href = res.redirect || "student-dashboard.html";
     });
   };
 
@@ -84,7 +85,7 @@
         setFieldError(emailEl, "Vui lòng nhập email trường hoặc email cá nhân hợp lệ.");
         return;
       }
-      window.location.href = "recovery-sent.html";
+      toast("✓ Đã ghi nhận yêu cầu khôi phục mật khẩu (chế độ demo).", "success");
     });
   };
 
@@ -96,7 +97,7 @@
         setFieldError(otpEl, "Mã OTP gồm đúng 6 chữ số (demo: 123456).");
         return;
       }
-      window.location.href = "reset-password.html";
+      toast("✓ Mã OTP hợp lệ (chế độ demo).", "success");
     });
   };
 
@@ -113,7 +114,8 @@
         setFieldError(p2, "Mật khẩu nhập lại không khớp.");
         return;
       }
-      window.location.href = "reset-success.html";
+      toast("✓ Đã cập nhật mật khẩu mới (chế độ demo).", "success");
+      window.location.href = "login.html";
     });
   };
 

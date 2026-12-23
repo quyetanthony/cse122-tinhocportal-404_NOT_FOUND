@@ -13,16 +13,16 @@
           { href: "visitor-course-overview.html", icon: "📚", label: "Tổng quan khóa học" },
           { href: "visitor-practice-preview.html", icon: "💻", label: "Bài thực hành mẫu" },
           { href: "visitor-topic-feedback.html", icon: "💡", label: "Góp ý chủ đề" },
-          { href: "visitor-software-catalog.html", icon: "🧩", label: "Danh mục phần mềm" },
-          { href: "visitor-shortcuts-guide.html", icon: "⌨️", label: "Tra cứu phím tắt" },
+          { comingSoon: true, icon: "🧩", label: "Danh mục phần mềm", badge: "Mở rộng" },
+          { comingSoon: true, icon: "⌨️", label: "Tra cứu phím tắt", badge: "Mở rộng" },
         ],
       },
       {
-        title: "Tài khoản & Hỗ trợ",
+        title: "Tài khoản",
         items: [
           { href: "login.html", icon: "🔐", label: "Đăng nhập" },
           { href: "register.html", icon: "📝", label: "Đăng ký tài khoản" },
-          { href: "help.html", icon: "❓", label: "Trợ giúp & FAQ" },
+          { href: "forgot-password.html", icon: "🔑", label: "Quên mật khẩu" },
         ],
       },
     ],
@@ -31,9 +31,7 @@
         title: "Học tập & Thực hành (SV)",
         items: [
           { href: "student-dashboard.html", icon: "🗺️", label: "Bảng điều khiển & Sơ đồ" },
-          { href: "student-courses.html", icon: "📖", label: "Chương trình học" },
           { href: "student-lesson-view.html", icon: "🎬", label: "Xem bài giảng & Menu" },
-          { href: "student-practice-list.html", icon: "📂", label: "Kho bài thực hành" },
           { href: "student-practice-do.html", icon: "🖥️", label: "Thực hành mô phỏng", badge: "Hot" },
           { href: "student-quiz.html", icon: "⚡", label: "Trắc nghiệm nhanh" },
           { href: "student-submission-result.html", icon: "📥", label: "Kết quả nộp bài" },
@@ -42,10 +40,10 @@
       {
         title: "Tiến độ cá nhân",
         items: [
-          { href: "student-quiz-history.html", icon: "📈", label: "Lịch sử trắc nghiệm" },
-          { href: "student-bookmarks.html", icon: "🔖", label: "Bài giảng đã lưu" },
-          { href: "student-certificates.html", icon: "🏆", label: "Huy hiệu & Chứng nhận" },
-          { href: "chat.html", icon: "🤖", label: "Hỏi đáp & AI Advisor" },
+          { href: "student-quiz.html#quiz-history", icon: "📈", label: "Lịch sử trắc nghiệm" },
+          { href: "visitor-course-overview.html", icon: "📖", label: "Tổng quan 6 chương" },
+          { comingSoon: true, icon: "📂", label: "Kho bài thực hành", badge: "Mở rộng" },
+          { comingSoon: true, icon: "🏆", label: "Huy hiệu & Chứng nhận", badge: "Mở rộng" },
         ],
       },
     ],
@@ -63,10 +61,9 @@
       {
         title: "Lớp học & Ngân hàng đề",
         items: [
-          { href: "teacher-quiz-manage.html", icon: "🗂️", label: "Ngân hàng trắc nghiệm" },
-          { href: "teacher-class-management.html", icon: "👥", label: "Quản lý lớp học phần" },
-          { href: "teacher-announcements.html", icon: "📢", label: "Thông báo lớp học" },
-          { href: "chat.html", icon: "💬", label: "Kênh hỏi đáp lớp" },
+          { comingSoon: true, icon: "🗂️", label: "Ngân hàng trắc nghiệm", badge: "TASK-11" },
+          { comingSoon: true, icon: "👥", label: "Quản lý lớp học phần", badge: "TASK-11" },
+          { comingSoon: true, icon: "📢", label: "Thông báo lớp học", badge: "TASK-11" },
         ],
       },
     ],
@@ -74,17 +71,15 @@
       {
         title: "Quản trị hệ thống (Admin)",
         items: [
-          { href: "admin-dashboard.html", icon: "🛡️", label: "Tổng quan hệ thống" },
-          { href: "admin-user-management.html", icon: "👤", label: "Quản lý người dùng" },
-          { href: "admin-curriculum-config.html", icon: "⚙️", label: "Cấu hình khóa học" },
-          { href: "admin-feedback-moderation.html", icon: "📬", label: "Duyệt góp ý chủ đề" },
-          { href: "admin-system-reports.html", icon: "📑", label: "Báo cáo & Xuất dữ liệu" },
-          { href: "admin-audit-logs.html", icon: "🧾", label: "Nhật ký & Sao lưu DB" },
+          { comingSoon: true, icon: "🛡️", label: "Tổng quan hệ thống", badge: "TASK-09" },
+          { comingSoon: true, icon: "👤", label: "Quản lý người dùng", badge: "TASK-09" },
+          { comingSoon: true, icon: "⚙️", label: "Cấu hình khóa học", badge: "TASK-09" },
         ],
       },
       {
         title: "Tiện ích dùng chung",
         items: [
+          { href: "profile.html", icon: "🪪", label: "Hồ sơ cá nhân" },
           { href: "notifications.html", icon: "🔔", label: "Thông báo" },
           { href: "settings.html", icon: "🎛️", label: "Cài đặt hệ thống" },
         ],
@@ -113,6 +108,16 @@
   function currentFile() {
     const path = window.location.pathname.split("/").pop();
     return path || "index.html";
+  }
+
+  function bindComingSoon(root) {
+    root.querySelectorAll("[data-coming-soon]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        const label = el.dataset.comingSoon || "Mục này";
+        toast(`🚧 "${label}" đang được nhóm hoàn thiện và sẽ mở sau khi duyệt PR tiếp theo.`, "info");
+      });
+    });
   }
 
   function renderTopbar(isPublic) {
@@ -151,8 +156,6 @@
                 <a href="visitor-course-overview.html" class="${file === "visitor-course-overview.html" ? "active" : ""}">Chương trình học</a>
                 <a href="visitor-practice-preview.html" class="${file === "visitor-practice-preview.html" ? "active" : ""}">Thực hành mẫu</a>
                 <a href="visitor-topic-feedback.html" class="${file === "visitor-topic-feedback.html" ? "active" : ""}">Góp ý chủ đề</a>
-                <a href="visitor-shortcuts-guide.html" class="${file === "visitor-shortcuts-guide.html" ? "active" : ""}">Phím tắt</a>
-                <a href="help.html" class="${file === "help.html" ? "active" : ""}">Trợ giúp</a>
               </nav>`
             : ""
         }
@@ -184,7 +187,11 @@
     `;
 
     header.querySelector("#thp-role-select").addEventListener("change", (e) => {
-      window.THP.auth.switchRole(e.target.value, true);
+      const res = window.THP.auth.switchRole(e.target.value, true);
+      if (res && !res.ok) {
+        toast(res.error || "Không thể chuyển vai trò khi bật chế độ bảo vệ nghiêm ngặt.", "warning");
+        e.target.value = window.THP.auth.getRole();
+      }
     });
 
     header.querySelector("#thp-theme-toggle").addEventListener("click", (e) => {
@@ -224,16 +231,27 @@
             <div class="sidebar-group-title">${escapeHtml(g.title)}</div>
             <ul class="sidebar-nav">
               ${g.items
-                .map(
-                  (it) => `
+                .map((it) => {
+                  if (it.comingSoon) {
+                    return `
                 <li>
-                  <a href="${it.href}" class="${file === it.href ? "active" : ""}">
+                  <button type="button" class="btn-ghost" data-coming-soon="${escapeHtml(it.label)}" style="width:100%;display:flex;align-items:center;gap:0.65rem;padding:0.55rem 0.75rem;border:none;border-radius:var(--radius-md);cursor:pointer;text-align:left;opacity:0.72;">
+                    <span>${it.icon}</span>
+                    <span>${escapeHtml(it.label)}</span>
+                    ${it.badge ? `<span class="sidebar-badge">${escapeHtml(it.badge)}</span>` : ""}
+                  </button>
+                </li>`;
+                  }
+                  const targetFile = String(it.href || "").split("#")[0];
+                  return `
+                <li>
+                  <a href="${it.href}" class="${file === targetFile && !it.href.includes("#") ? "active" : ""}">
                     <span>${it.icon}</span>
                     <span>${escapeHtml(it.label)}</span>
                     ${it.badge ? `<span class="sidebar-badge">${escapeHtml(it.badge)}</span>` : ""}
                   </a>
-                </li>`
-                )
+                </li>`;
+                })
                 .join("")}
             </ul>
           </div>`
@@ -242,11 +260,25 @@
       <div style="margin-top:auto; padding-top:0.75rem; border-top:1px solid var(--border-color);">
         <ul class="sidebar-nav">
           <li><a href="profile.html" class="${file === "profile.html" ? "active" : ""}"><span>🪪</span><span>Hồ sơ cá nhân</span></a></li>
-          <li><a href="help.html" class="${file === "help.html" ? "active" : ""}"><span>❓</span><span>Trợ giúp & Phím tắt</span></a></li>
-          <li><a href="login.html"><span>🚪</span><span>Đổi tài khoản / Đăng xuất</span></a></li>
+          <li><a href="settings.html" class="${file === "settings.html" ? "active" : ""}"><span>⚙️</span><span>Cài đặt giao diện</span></a></li>
+          <li><a href="login.html" id="thp-logout-link" data-thp-logout="true"><span>🚪</span><span>Đổi tài khoản / Đăng xuất</span></a></li>
         </ul>
       </div>
     `;
+
+    const logoutLink = aside.querySelector("[data-thp-logout]");
+    if (logoutLink) {
+      logoutLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (window.THP.auth && typeof window.THP.auth.logout === "function") {
+          window.THP.auth.logout(true);
+        } else {
+          window.location.href = "login.html";
+        }
+      });
+    }
+
+    bindComingSoon(aside);
     return aside;
   }
 
@@ -262,7 +294,7 @@
               <span>TinHocPortal</span>
             </div>
             <p style="font-size:0.88rem;">
-              Hệ thống hỗ trợ giảng dạy & học tập môn Tin học đại cương (BTL-20 · CSE122).
+              Hệ thống hỗ trợ giảng dạy &amp; học tập môn Tin học đại cương (BTL-20 · CSE122).
               Mô phỏng thao tác phần mềm từng bước, hoạt ảnh menu, trắc nghiệm giải thích và sơ đồ tư duy.
             </p>
           </div>
@@ -271,8 +303,8 @@
             <ul class="footer-links">
               <li><a href="visitor-course-overview.html">Tổng quan chương trình</a></li>
               <li><a href="visitor-practice-preview.html">Bài thực hành mẫu</a></li>
-              <li><a href="visitor-software-catalog.html">Danh mục phần mềm</a></li>
-              <li><a href="visitor-shortcuts-guide.html">Tra cứu phím tắt</a></li>
+              <li><a href="visitor-topic-feedback.html">Góp ý chủ đề học liệu</a></li>
+              <li><a href="register.html">Đăng ký tài khoản SV</a></li>
             </ul>
           </div>
           <div>
@@ -280,23 +312,23 @@
             <ul class="footer-links">
               <li><a href="student-dashboard.html">Cổng Sinh viên</a></li>
               <li><a href="teacher-dashboard.html">Cổng Giảng viên</a></li>
-              <li><a href="admin-dashboard.html">Cổng Quản trị viên</a></li>
-              <li><a href="chat.html">AI Step Advisor & Hỏi đáp</a></li>
+              <li><a href="login.html">Đăng nhập Quản trị viên</a></li>
+              <li><a href="student-quiz.html">Trắc nghiệm nhanh CSE122</a></li>
             </ul>
           </div>
           <div>
-            <h4 style="font-size:0.9rem;">Thông tin & Pháp lý</h4>
+            <h4 style="font-size:0.9rem;">Tiện ích &amp; Kiểm thử</h4>
             <ul class="footer-links">
-              <li><a href="help.html">Trung tâm trợ giúp</a></li>
-              <li><a href="terms.html">Điều khoản sử dụng</a></li>
-              <li><a href="privacy.html">Chính sách bảo mật</a></li>
+              <li><a href="profile.html">Hồ sơ cá nhân</a></li>
+              <li><a href="settings.html">Cài đặt &amp; Dark Mode</a></li>
+              <li><a href="notifications.html">Trung tâm thông báo</a></li>
               <li><a href="404.html">Kiểm thử trang 404</a> · <a href="403.html">403</a></li>
             </ul>
           </div>
         </div>
         <div class="footer-bottom">
-          <span>© 2026 TinHocPortal · BTL-20 Học phần CSE122 (Nhóm 3 sinh viên: SV1, SV2, SV3)</span>
-          <span>Dữ liệu Mock API / LocalStorage · Responsive & Dark Mode</span>
+          <span>© 2026 TinHocPortal · BTL-20 CSE122 · Nhóm 404_NOT_FOUND (Phạm Hoàng Hải · Đỗ Thị Ngọc Ánh · Ngô Sỹ Quyết)</span>
+          <span>Dữ liệu Mock API / LocalStorage · Responsive &amp; Dark Mode</span>
         </div>
       </div>
     `;
@@ -308,7 +340,6 @@
     const layout = document.body.dataset.layout || "portal";
     const pageRole = document.body.dataset.role || "";
 
-    // Sync active session role smoothly when visiting role-specific pages (unless strictRoleGuard is on)
     const cfg = window.THP.api.getConfig();
     const currentRole = window.THP.auth.getRole();
     if (pageRole && ["student", "teacher", "admin"].includes(pageRole) && currentRole !== pageRole) {
@@ -359,6 +390,8 @@
       t.setAttribute("aria-live", "polite");
       document.body.appendChild(t);
     }
+
+    bindComingSoon(document);
     return true;
   }
 
@@ -380,8 +413,11 @@
       Word: ["badge-word", "📘 Word"],
       Excel: ["badge-excel", "📗 Excel"],
       PowerPoint: ["badge-ppt", "📙 PowerPoint"],
+      "File Explorer": ["badge-os", "📂 File Explorer"],
       Windows: ["badge-os", "🪟 Windows"],
+      Chrome: ["badge-security", "🌐 Chrome"],
       Security: ["badge-security", "🔒 An toàn TT"],
+      Scratch: ["badge-algo", "🐱 Scratch"],
       Algorithm: ["badge-algo", "🔀 Thuật toán"],
     };
     const [cls, text] = map[sw] || ["badge-neutral", escapeHtml(sw || "Chung")];
@@ -402,7 +438,7 @@
       archived: ["badge-neutral", "📦 Đã lưu trữ"],
       cancelled: ["badge-neutral", "✕ Đã hủy"],
     };
-    const [cls, text] = map[status] || ["badge-neutral", escapeHtml(status)];
+    const [cls, text] = map[status] || ["badge-neutral", escapeHtml(status || "—")];
     return `<span class="badge ${cls}">${text}</span>`;
   }
 
@@ -413,7 +449,7 @@
     return d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
   }
 
-  function renderStatePlaceholder(state, onRetry) {
+  function renderStatePlaceholder(state) {
     if (state === "loading") {
       return `
         <div class="grid grid-3">
@@ -450,10 +486,6 @@
     return "";
   }
 
-  /**
-   * Attaches a compact UI State Demo bar (Bình thường / Đang tải / Rỗng / Lỗi)
-   * directly demonstrating BTL-20 mandatory state coverage!
-   */
   function attachStateControls(containerId, renderNormalFn) {
     const container = document.getElementById(containerId);
     if (!container) return;

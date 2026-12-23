@@ -31,6 +31,9 @@
 .sim-titlebar.sw-word { background: #1d4ed8; }
 .sim-titlebar.sw-excel { background: #15803d; }
 .sim-titlebar.sw-ppt { background: #c2410c; }
+.sim-titlebar.sw-explorer { background: #0369a1; }
+.sim-titlebar.sw-chrome { background: #6d28d9; }
+.sim-titlebar.sw-scratch { background: #d97706; }
 
 .sim-window-dots { display: flex; gap: 6px; flex-shrink: 0; }
 .sim-window-dots span {

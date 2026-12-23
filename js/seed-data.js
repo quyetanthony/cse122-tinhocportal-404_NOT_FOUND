@@ -172,12 +172,14 @@ window.THP.SEED_DATA = {
       title: "Định dạng tiêu đề",
       steps: [
         {
+          tab: "Home",
           text: "Chọn dòng tiêu đề",
-          action: "step-1",
+          action: "select-title",
         },
         {
+          tab: "Home",
           text: "Nhấn Ctrl+B",
-          action: "step-2",
+          action: "bold",
         },
       ],
       expectedResult: "Tiêu đề được in đậm",
@@ -193,12 +195,14 @@ window.THP.SEED_DATA = {
       title: "Tính tổng một vùng",
       steps: [
         {
+          tab: "Home",
           text: "Nhập 2 và 3 vào A1, A2",
-          action: "step-1",
+          action: "enter-values",
         },
         {
+          tab: "Formulas",
           text: "Nhập =SUM(A1:A2) vào A3",
-          action: "step-2",
+          action: "autosum",
         },
       ],
       expectedResult: "Ô A3 hiển thị 5",
@@ -214,12 +218,14 @@ window.THP.SEED_DATA = {
       title: "Thêm trang chiếu",
       steps: [
         {
+          tab: "Home",
           text: "Chọn một trang chiếu ở khung bên trái",
-          action: "step-1",
+          action: "select-slide",
         },
         {
+          tab: "Home",
           text: "Nhấn Ctrl+M",
-          action: "step-2",
+          action: "new-slide",
         },
       ],
       expectedResult: "Một trang chiếu mới xuất hiện",
@@ -235,12 +241,14 @@ window.THP.SEED_DATA = {
       title: "Sắp xếp tệp",
       steps: [
         {
+          tab: "Home",
           text: "Mở thư mục bài tập",
-          action: "step-1",
+          action: "open-folder",
         },
         {
+          tab: "View",
           text: "Chọn Sort rồi chọn Name",
-          action: "step-2",
+          action: "sort-name",
         },
       ],
       expectedResult: "Các tệp được sắp xếp theo tên",
@@ -256,12 +264,14 @@ window.THP.SEED_DATA = {
       title: "Đọc tên miền",
       steps: [
         {
+          tab: "Address",
           text: "Nhập https://example.org vào thanh địa chỉ",
-          action: "step-1",
+          action: "enter-url",
         },
         {
+          tab: "Tools",
           text: "Xác định phần tên miền trong địa chỉ",
-          action: "step-2",
+          action: "extract-domain",
         },
       ],
       expectedResult: "Ghi được tên miền example.org",
@@ -277,12 +287,14 @@ window.THP.SEED_DATA = {
       title: "Tạo vòng lặp",
       steps: [
         {
+          tab: "Control",
           text: "Kéo khối lặp lại 3 lần vào vùng lập trình",
-          action: "step-1",
+          action: "add-repeat",
         },
         {
+          tab: "Motion",
           text: "Đặt khối di chuyển 10 bước bên trong rồi chạy",
-          action: "step-2",
+          action: "add-move",
         },
       ],
       expectedResult: "Nhân vật di chuyển tổng cộng 30 bước",

@@ -81,9 +81,10 @@
           results.replaceChildren();
           const filtered = submissions.filter((submission) => {
             const practice = practices.get(String(submission.practiceId));
+            const sw = practice?.software || submission.software || "";
             return (
               (!statusFilter.value || submission.status === statusFilter.value) &&
-              (!softwareFilter.value || practice?.software === softwareFilter.value)
+              (!softwareFilter.value || sw === softwareFilter.value)
             );
           });
 
@@ -107,22 +108,45 @@
               ? "Chưa có ngày"
               : dateFormat.format(date);
             const grade =
-              submission.status === "graded" && Number.isFinite(submission.score)
-                ? submission.score + "/10"
+              submission.status === "graded" &&
+              submission.score !== null &&
+              submission.score !== "" &&
+              Number.isFinite(Number(submission.score))
+                ? Number(submission.score) + "/10"
                 : "Chưa có điểm";
+            const answerText = typeof submission.answer === "string" ? submission.answer.trim() : "";
+            const noteText = typeof submission.note === "string" ? submission.note.trim() : "";
+            const teacherFb =
+              typeof submission.teacherFeedback === "string" ? submission.teacherFeedback.trim() : "";
+            const legacyFb =
+              typeof submission.feedback === "string" ? submission.feedback.trim() : "";
+            const feedbackText = teacherFb || legacyFb || "Chưa có nhận xét";
 
             card.append(
-              element("h2", practice?.title || "Bài thực hành", "mb-1"),
+              element("h2", practice?.title || submission.practiceTitle || "Bài thực hành", "mb-1"),
               element("span", label, "badge " + badge),
               element(
                 "p",
-                (practice?.software || "Chưa rõ phần mềm") + " · Ngày nộp " + dateText,
+                (practice?.software || submission.software || "Chưa rõ phần mềm") +
+                  " · Ngày nộp " +
+                  dateText,
                 "text-muted mt-1",
               ),
               element("p", "Điểm: " + grade),
-              element("p", "Bài làm: " + (submission.answer || "Chưa có nội dung")),
-              element("p", "Nhận xét: " + (submission.feedback || "Chưa có nhận xét")),
             );
+            if (answerText && noteText && answerText !== noteText) {
+              card.append(
+                element("p", "Bài làm: " + answerText),
+                element("p", "Ghi chú SV: " + noteText),
+              );
+            } else if (answerText) {
+              card.append(element("p", "Bài làm: " + answerText));
+            } else if (noteText) {
+              card.append(element("p", "Ghi chú SV: " + noteText));
+            } else {
+              card.append(element("p", "Bài làm: Chưa có nội dung"));
+            }
+            card.append(element("p", "Nhận xét: " + feedbackText));
             if (submission.status === "rejected") {
               card.append(element("p", "Hãy xem nhận xét để chỉnh sửa bài làm.", "text-muted"));
             }
@@ -152,7 +176,7 @@
             );
           const software = new Set(
             submissions
-              .map((row) => practices.get(String(row.practiceId))?.software)
+              .map((row) => practices.get(String(row.practiceId))?.software || row.software)
               .filter(Boolean),
           );
           for (const name of Array.from(software).sort()) {

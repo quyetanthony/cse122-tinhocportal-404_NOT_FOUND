@@ -170,10 +170,73 @@
     });
   };
 
+  const NOTIF_STORAGE_KEY = "tinhocportal_notifications_v1";
+
+  function buildDefaultNotifications() {
+    const subs = safeList("submissions");
+    const pendingCount = subs.filter((s) => s.status === "pending").length;
+    return [
+      {
+        id: "nt-01",
+        title: "Chào mừng đến với TinHocPortal (CSE122)",
+        message: "Hệ thống đã sẵn sàng đủ 6 chương Tin học đại cương kèm mô phỏng phần mềm từng bước và trắc nghiệm giải thích.",
+        link: "visitor-course-overview.html",
+        read: false,
+        createdAt: "2026-12-23",
+      },
+      {
+        id: "nt-02",
+        title: `Có ${pendingCount} bài thực hành đang chờ giảng viên chấm`,
+        message: "Giảng viên có thể mở mục Chấm bài nộp để ghi điểm và phản hồi trực tiếp cho sinh viên.",
+        link: "teacher-grading.html",
+        read: false,
+        createdAt: "2026-12-22",
+      },
+      {
+        id: "nt-03",
+        title: "Cập nhật ngân hàng câu hỏi & cẩm nang phím tắt",
+        message: "Đã bổ sung bộ phím tắt cho Word, Excel, PowerPoint, File Explorer, Chrome và Scratch.",
+        link: "visitor-shortcuts-guide.html",
+        read: true,
+        createdAt: "2026-12-21",
+      },
+    ];
+  }
+
+  function loadNotifications() {
+    const fromApi = safeList("notifications");
+    if (fromApi.length) return { source: "api", items: fromApi };
+    try {
+      const raw = localStorage.getItem(NOTIF_STORAGE_KEY);
+      if (!raw) {
+        const defaults = buildDefaultNotifications();
+        localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(defaults));
+        return { source: "local", items: defaults };
+      }
+      const parsed = JSON.parse(raw);
+      return { source: "local", items: Array.isArray(parsed) ? parsed : buildDefaultNotifications() };
+    } catch {
+      return { source: "local", items: buildDefaultNotifications() };
+    }
+  }
+
   window.THP.pages["notifications"] = function () {
     const root = document.getElementById("notif-list-root");
+    if (!root) return;
+
+    const markRead = (id) => {
+      const { source, items } = loadNotifications();
+      if (source === "api") {
+        window.THP.api.update("notifications", id, { read: true });
+      } else {
+        const target = items.find((n) => String(n.id) === String(id));
+        if (target) target.read = true;
+        localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(items));
+      }
+    };
+
     const render = () => {
-      const list = safeList("notifications");
+      const { items: list } = loadNotifications();
       if (!list.length) {
         root.innerHTML = window.THP.ui.renderStatePlaceholder("empty");
         return;
@@ -192,7 +255,7 @@
               </div>
               <div style="display:flex;gap:0.45rem;">
                 <a href="${escapeHtml(n.link || "index.html")}" class="btn btn-sm btn-outline">Xem chi tiết</a>
-                ${!n.read ? `<button class="btn btn-sm btn-secondary" data-read-n="${n.id}">Đánh dấu đã đọc</button>` : ""}
+                ${!n.read ? `<button class="btn btn-sm btn-secondary" data-read-n="${escapeHtml(n.id)}">Đánh dấu đã đọc</button>` : ""}
               </div>
             </div>
           </article>`
@@ -201,16 +264,23 @@
 
       root.querySelectorAll("[data-read-n]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          window.THP.api.update("notifications", btn.dataset.readN, { read: true });
+          markRead(btn.dataset.readN);
           render();
         });
       });
     };
     document.getElementById("btn-mark-all-read")?.addEventListener("click", () => {
-      safeList("notifications").forEach((n) => window.THP.api.update("notifications", n.id, { read: true }));
+      const { source, items } = loadNotifications();
+      if (source === "api") {
+        items.forEach((n) => window.THP.api.update("notifications", n.id, { read: true }));
+      } else {
+        items.forEach((n) => (n.read = true));
+        localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(items));
+      }
       toast("Đã đánh dấu tất cả thông báo là đã đọc.", "success");
       render();
     });
+    window.THP.ui.attachStateControls("notif-list-root", render);
     render();
   };
 

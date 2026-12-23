@@ -19,8 +19,8 @@ function assert(cond, msg) {
   }
 }
 
-// 1. Check integrated core BTL-20 screens exist
-const INTEGRATED_CORE = [
+// 1. Check all 25 mandatory BTL-20 screens exist
+const MANDATORY_25 = [
   "index.html", "login.html", "register.html", "forgot-password.html",
   "profile.html", "settings.html", "notifications.html", "403.html", "404.html",
   "visitor-course-overview.html", "visitor-practice-preview.html", "visitor-topic-feedback.html",
@@ -28,21 +28,13 @@ const INTEGRATED_CORE = [
   "student-quiz.html", "student-submission-result.html",
   "teacher-dashboard.html", "teacher-practice-manage.html", "teacher-lesson-manage.html",
   "teacher-grading.html", "teacher-analysis.html",
-];
-const PENDING_TASK09 = [
   "admin-dashboard.html", "admin-user-management.html", "admin-curriculum-config.html",
 ];
 
 const htmlFiles = fs.readdirSync(ROOT).filter((f) => f.endsWith(".html")).sort();
-assert(htmlFiles.length >= INTEGRATED_CORE.length, `Found ${htmlFiles.length} HTML pages (>= ${INTEGRATED_CORE.length} integrated core screens)`);
-for (const file of INTEGRATED_CORE) {
-  assert(fs.existsSync(path.join(ROOT, file)), `Core BTL-20 screen exists: ${file}`);
-}
-const missingTask09 = PENDING_TASK09.filter((f) => !fs.existsSync(path.join(ROOT, f)));
-if (missingTask09.length === 0) {
-  console.log("PASS: All 3 Admin screens (TASK-09) are present (25/25 mandatory BTL-20 screens).");
-} else {
-  console.log(`INFO: ${missingTask09.length} TASK-09 Admin screen(s) not yet merged on this branch: ${missingTask09.join(", ")}`);
+assert(htmlFiles.length >= MANDATORY_25.length, `Found ${htmlFiles.length} HTML pages (>= ${MANDATORY_25.length} mandatory BTL-20 screens)`);
+for (const file of MANDATORY_25) {
+  assert(fs.existsSync(path.join(ROOT, file)), `Mandatory BTL-20 screen exists: ${file}`);
 }
 
 // 2. Validate db.json & 8 mandatory entities

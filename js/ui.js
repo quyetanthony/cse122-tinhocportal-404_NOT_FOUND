@@ -13,8 +13,8 @@
           { href: "visitor-course-overview.html", icon: "📚", label: "Tổng quan khóa học" },
           { href: "visitor-practice-preview.html", icon: "💻", label: "Bài thực hành mẫu" },
           { href: "visitor-topic-feedback.html", icon: "💡", label: "Góp ý chủ đề" },
-          { comingSoon: true, icon: "🧩", label: "Danh mục phần mềm", badge: "Mở rộng" },
-          { comingSoon: true, icon: "⌨️", label: "Tra cứu phím tắt", badge: "Mở rộng" },
+          { href: "visitor-software-catalog.html", icon: "🧩", label: "Danh mục phần mềm" },
+          { href: "visitor-shortcuts-guide.html", icon: "⌨️", label: "Tra cứu phím tắt" },
         ],
       },
       {
@@ -32,18 +32,19 @@
         items: [
           { href: "student-dashboard.html", icon: "🗺️", label: "Bảng điều khiển & Sơ đồ" },
           { href: "student-lesson-view.html", icon: "🎬", label: "Xem bài giảng & Menu" },
+          { href: "student-practice-list.html", icon: "📂", label: "Kho bài thực hành" },
           { href: "student-practice-do.html", icon: "🖥️", label: "Thực hành mô phỏng", badge: "Hot" },
           { href: "student-quiz.html", icon: "⚡", label: "Trắc nghiệm nhanh" },
           { href: "student-submission-result.html", icon: "📥", label: "Kết quả nộp bài" },
         ],
       },
       {
-        title: "Tiến độ cá nhân",
+        title: "Tiến độ & Tra cứu",
         items: [
           { href: "student-quiz.html#quiz-history", icon: "📈", label: "Lịch sử trắc nghiệm" },
           { href: "visitor-course-overview.html", icon: "📖", label: "Tổng quan 6 chương" },
-          { comingSoon: true, icon: "📂", label: "Kho bài thực hành", badge: "Mở rộng" },
-          { comingSoon: true, icon: "🏆", label: "Huy hiệu & Chứng nhận", badge: "Mở rộng" },
+          { href: "visitor-shortcuts-guide.html", icon: "⌨️", label: "Cẩm nang phím tắt" },
+          { href: "visitor-software-catalog.html", icon: "🧩", label: "Danh mục phần mềm" },
         ],
       },
     ],
@@ -61,9 +62,9 @@
       {
         title: "Lớp học & Ngân hàng đề",
         items: [
-          { comingSoon: true, icon: "🗂️", label: "Ngân hàng trắc nghiệm", badge: "TASK-11" },
-          { comingSoon: true, icon: "👥", label: "Quản lý lớp học phần", badge: "TASK-11" },
-          { comingSoon: true, icon: "📢", label: "Thông báo lớp học", badge: "TASK-11" },
+          { href: "teacher-quiz-manage.html", icon: "🗂️", label: "Ngân hàng trắc nghiệm" },
+          { href: "teacher-class-management.html", icon: "👥", label: "Quản lý lớp học phần" },
+          { href: "teacher-announcements.html", icon: "📢", label: "Thông báo lớp học" },
         ],
       },
     ],
@@ -71,9 +72,9 @@
       {
         title: "Quản trị hệ thống (Admin)",
         items: [
-          { comingSoon: true, icon: "🛡️", label: "Tổng quan hệ thống", badge: "TASK-09" },
-          { comingSoon: true, icon: "👤", label: "Quản lý người dùng", badge: "TASK-09" },
-          { comingSoon: true, icon: "⚙️", label: "Cấu hình khóa học", badge: "TASK-09" },
+          { href: "admin-dashboard.html", icon: "🛡️", label: "Tổng quan hệ thống" },
+          { href: "admin-user-management.html", icon: "👤", label: "Quản lý người dùng" },
+          { href: "admin-curriculum-config.html", icon: "⚙️", label: "Cấu hình khóa học" },
         ],
       },
       {
@@ -155,7 +156,9 @@
                 <a href="index.html" class="${file === "index.html" ? "active" : ""}">Trang chủ</a>
                 <a href="visitor-course-overview.html" class="${file === "visitor-course-overview.html" ? "active" : ""}">Chương trình học</a>
                 <a href="visitor-practice-preview.html" class="${file === "visitor-practice-preview.html" ? "active" : ""}">Thực hành mẫu</a>
-                <a href="visitor-topic-feedback.html" class="${file === "visitor-topic-feedback.html" ? "active" : ""}">Góp ý chủ đề</a>
+                <a href="visitor-software-catalog.html" class="${file === "visitor-software-catalog.html" ? "active" : ""}">Phần mềm</a>
+                <a href="visitor-shortcuts-guide.html" class="${file === "visitor-shortcuts-guide.html" ? "active" : ""}">Phím tắt</a>
+                <a href="visitor-topic-feedback.html" class="${file === "visitor-topic-feedback.html" ? "active" : ""}">Góp ý</a>
               </nav>`
             : ""
         }
@@ -303,8 +306,8 @@
             <ul class="footer-links">
               <li><a href="visitor-course-overview.html">Tổng quan chương trình</a></li>
               <li><a href="visitor-practice-preview.html">Bài thực hành mẫu</a></li>
-              <li><a href="visitor-topic-feedback.html">Góp ý chủ đề học liệu</a></li>
-              <li><a href="register.html">Đăng ký tài khoản SV</a></li>
+              <li><a href="visitor-software-catalog.html">Danh mục phần mềm</a></li>
+              <li><a href="visitor-shortcuts-guide.html">Tra cứu phím tắt</a></li>
             </ul>
           </div>
           <div>
@@ -312,7 +315,7 @@
             <ul class="footer-links">
               <li><a href="student-dashboard.html">Cổng Sinh viên</a></li>
               <li><a href="teacher-dashboard.html">Cổng Giảng viên</a></li>
-              <li><a href="login.html">Đăng nhập Quản trị viên</a></li>
+              <li><a href="admin-dashboard.html">Cổng Quản trị viên</a></li>
               <li><a href="student-quiz.html">Trắc nghiệm nhanh CSE122</a></li>
             </ul>
           </div>

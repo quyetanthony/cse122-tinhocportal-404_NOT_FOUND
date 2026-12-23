@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TinHocPortal — Hệ thống hỗ trợ giảng dạy và học tập môn Tin học đại cương (CSE122)" />
+  <title>Thông báo lớp học — TinHocPortal (CSE122)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="teacher-announcements" data-layout="portal" data-role="teacher">
+  <main>
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb"><a href="teacher-dashboard.html">Giảng viên</a> / <span>Thông báo lớp</span></div>
+      <h1>Đăng thông báo &amp; Nhắc hạn nộp bài</h1>
+      <p>Gửi thông báo trực tiếp tới các nhóm lớp học phần Tin học đại cương.</p>
+    </div>
+  </div>
+  <div class="grid grid-main-side">
+    <div id="ann-list"></div>
+    <div class="card" style="align-self:start;">
+      <h3>📢 Tạo thông báo mới</h3>
+      <form id="ann-form" class="mt-2">
+        <div class="form-group"><label class="form-label" for="ann-class">Đối tượng lớp</label><select id="ann-class" class="form-select"><option value="Toàn khóa">Toàn khóa CSE122</option><option value="CSE122-N01">CSE122-N01</option><option value="CSE122-N02">CSE122-N02</option><option value="CSE122-N03">CSE122-N03</option></select></div>
+        <div class="form-group"><label class="form-label" for="ann-title">Tiêu đề thông báo *</label><input id="ann-title" class="form-control" required /></div>
+        <div class="form-group"><label class="form-label" for="ann-content">Nội dung *</label><textarea id="ann-content" class="form-textarea" rows="3" required></textarea></div>
+        <div class="form-group"><label><input type="checkbox" id="ann-pin" /> Ghim lên đầu trang</label></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Đăng thông báo</button>
+      </form>
+    </div>
+  </div>
+</main>
+  <script src="js/seed-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/ai-assistant.js"></script>
+  <script src="js/modules/pages-teacher.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -355,4 +355,97 @@
 
     mountCurrent();
   };
+
+  window.THP.pages["student-practice-list"] = function () {
+    const esc = window.THP.ui.escapeHtml;
+    const root = document.getElementById("practice-list-root");
+    const searchEl = document.getElementById("pl-search");
+    const swEl = document.getElementById("pl-sw");
+    const toggleBtn = document.getElementById("pl-toggle-view");
+    if (!root) return;
+
+    let tableMode = false;
+
+    const render = () => {
+      const chapters = safeList("chapters");
+      const chapterMap = new Map(chapters.map((c) => [String(c.id), c]));
+      const all = safeList("practices").filter(isPracticeVisible);
+      const q = (searchEl?.value || "").trim().toLowerCase();
+      const swVal = swEl?.value || "ALL";
+      const canonicalFilter = swVal === "ALL" ? "ALL" : canonicalSoftware(swVal);
+
+      const list = all.filter((p) => {
+        const sw = canonicalSoftware(p.software);
+        const matchSw = canonicalFilter === "ALL" || sw.toLowerCase() === canonicalFilter.toLowerCase();
+        const text = `${p.title || ""} ${p.software || ""} ${p.expectedResult || ""}`.toLowerCase();
+        const matchQ = !q || text.includes(q);
+        return matchSw && matchQ;
+      });
+
+      if (!list.length) {
+        root.innerHTML = window.THP.ui.renderStatePlaceholder("empty");
+        const resetBtn = root.querySelector("[data-state-reset]");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            if (searchEl) searchEl.value = "";
+            if (swEl) swEl.value = "ALL";
+            render();
+          });
+        }
+        return;
+      }
+
+      if (tableMode) {
+        root.innerHTML = `
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>Bài thực hành</th><th>Chương</th><th>Phần mềm</th><th>Số bước</th><th>Mức độ</th><th>Thao tác</th></tr></thead>
+            <tbody>${list
+              .map((p) => {
+                const ch = chapterMap.get(String(p.chapterId));
+                return `<tr>
+                  <td><strong>${esc(p.title)}</strong><div class="text-muted" style="font-size:0.78rem;">${esc(p.expectedResult || "")}</div></td>
+                  <td style="font-size:0.84rem;">${esc(ch ? ch.title : p.chapterId || "—")}</td>
+                  <td>${window.THP.ui.softwareBadge(p.software)}</td>
+                  <td>${(p.steps || []).length} bước</td>
+                  <td>${esc(p.difficulty || "Cơ bản")}</td>
+                  <td><a href="student-practice-do.html?id=${encodeURIComponent(p.id)}" class="btn btn-sm btn-primary">🖥️ Làm bài</a></td>
+                </tr>`;
+              })
+              .join("")}</tbody>
+          </table></div>`;
+      } else {
+        root.innerHTML = `
+          <div class="grid grid-3">${list
+            .map((p) => {
+              const ch = chapterMap.get(String(p.chapterId));
+              return `<article class="card card-hover" style="display:flex;flex-direction:column;justify-content:space-between;gap:0.75rem;">
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+                    ${window.THP.ui.softwareBadge(p.software)}
+                    <span class="badge badge-neutral">${(p.steps || []).length} bước · ${esc(p.difficulty || "Cơ bản")}</span>
+                  </div>
+                  <h3 style="margin-bottom:0.35rem;">${esc(p.title)}</h3>
+                  <div class="text-muted" style="font-size:0.8rem;margin-bottom:0.4rem;">${esc(ch ? ch.title : "")}</div>
+                  <p style="font-size:0.86rem;margin:0;"><strong>Mục tiêu:</strong> ${esc(p.expectedResult || "Hoàn thành các bước mô phỏng")}</p>
+                </div>
+                <div style="padding-top:0.5rem;border-top:1px solid var(--border-color);display:flex;gap:0.5rem;">
+                  <a href="student-practice-do.html?id=${encodeURIComponent(p.id)}" class="btn btn-sm btn-primary" style="flex:1;">🖥️ Thực hành ngay</a>
+                  ${p.lessonId ? `<a href="student-lesson-view.html?id=${encodeURIComponent(p.lessonId)}" class="btn btn-sm btn-secondary">🎬 Bài giảng</a>` : ""}
+                </div>
+              </article>`;
+            })
+            .join("")}</div>`;
+      }
+    };
+
+    toggleBtn?.addEventListener("click", () => {
+      tableMode = !tableMode;
+      toggleBtn.textContent = tableMode ? "▦ Xem dạng Thẻ" : "☰ Xem dạng Bảng";
+      render();
+    });
+    searchEl?.addEventListener("input", render);
+    swEl?.addEventListener("change", render);
+    window.THP.ui.attachStateControls("practice-list-root", render);
+    render();
+  };
 })();

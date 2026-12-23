@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TinHocPortal — Hệ thống hỗ trợ giảng dạy và học tập môn Tin học đại cương (CSE122)" />
+  <title>Bảng điều khiển Quản trị viên — TinHocPortal (CSE122)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="task09" data-page="admin-dashboard" data-layout="portal" data-role="admin">
+  <main>
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb"><a href="index.html">TinHocPortal</a> / <span>Quản trị viên</span> / <span>Tổng quan</span></div>
+      <h1>Bảng điều khiển Quản trị TinHocPortal</h1>
+      <p>Giám sát người dùng, chương trình đào tạo, danh mục phần mềm và nhật ký vận hành hệ thống.</p>
+    </div>
+    <div class="page-header-actions">
+      <a href="admin-user-management.html" class="btn btn-primary">👤 Quản lý người dùng</a>
+      <a href="admin-curriculum-config.html" class="btn btn-secondary">⚙️ Cấu hình khóa học</a>
+    </div>
+  </div>
+  <div id="admin-kpis" class="grid grid-4 mb-3"></div>
+  <section class="card">
+    <div class="card-header"><h2>🧾 Hoạt động hệ thống gần đây</h2><button type="button" id="admin-show-logs" class="btn btn-sm btn-secondary" aria-controls="admin-recent-logs" aria-expanded="false" hidden>Xem toàn bộ nhật ký</button></div>
+    <div id="admin-recent-logs" aria-live="polite">Đang tải nhật ký…</div>
+  </section>
+</main>
+  <script src="js/seed-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/ai-assistant.js"></script>
+  <script src="js/modules/pages-admin.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

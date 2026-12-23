@@ -402,4 +402,149 @@
     THP.ui.attachStateControls("feedback-list", renderList);
     renderList();
   };
+
+  const SHORTCUTS_DATA = [
+    { sw: "Word", keys: ["Ctrl", "B"], desc: "Bật / tắt chữ in đậm cho văn bản đang chọn" },
+    { sw: "Word", keys: ["Ctrl", "I"], desc: "Bật / tắt chữ in nghiêng" },
+    { sw: "Word", keys: ["Ctrl", "E"], desc: "Căn giữa dòng tiêu đề hoặc đoạn văn" },
+    { sw: "Word", keys: ["Ctrl", "J"], desc: "Căn đều hai lề văn bản hành chính" },
+    { sw: "Word", keys: ["Ctrl", "Alt", "1"], desc: "Áp dụng nhanh Style Heading 1 để tạo mục lục" },
+    { sw: "Word", keys: ["Alt", "N", "T"], desc: "Mở công cụ chèn bảng biểu (Insert Table)" },
+    { sw: "Excel", keys: ["Alt", "="], desc: "Tự động chèn hàm AutoSum =SUM() tính tổng vùng ô" },
+    { sw: "Excel", keys: ["F4"], desc: "Khóa địa chỉ ô tuyệt đối ($A$1) khi viết công thức VLOOKUP" },
+    { sw: "Excel", keys: ["Ctrl", "Shift", "L"], desc: "Bật / tắt bộ lọc nhanh (Filter) cho tiêu đề bảng" },
+    { sw: "Excel", keys: ["Alt", "F1"], desc: "Tạo nhanh biểu đồ cột trực quan từ vùng dữ liệu chọn" },
+    { sw: "PowerPoint", keys: ["Ctrl", "M"], desc: "Thêm một trang chiếu (New Slide) mới" },
+    { sw: "PowerPoint", keys: ["F5"], desc: "Trình chiếu toàn màn hình từ trang đầu tiên" },
+    { sw: "PowerPoint", keys: ["Shift", "F5"], desc: "Trình chiếu bắt đầu từ trang hiện tại" },
+    { sw: "PowerPoint", keys: ["Ctrl", "D"], desc: "Nhân bản nhanh đối tượng hoặc trang chiếu đang chọn" },
+    { sw: "File Explorer", keys: ["Win", "E"], desc: "Mở nhanh cửa sổ quản lý tệp Windows File Explorer" },
+    { sw: "File Explorer", keys: ["Ctrl", "Shift", "N"], desc: "Tạo nhanh thư mục mới trong thư mục hiện tại" },
+    { sw: "File Explorer", keys: ["F2"], desc: "Đổi tên nhanh tệp hoặc thư mục đang chọn" },
+    { sw: "File Explorer", keys: ["Win", "Shift", "S"], desc: "Chụp ảnh vùng màn hình (Snipping Tool)" },
+    { sw: "Chrome", keys: ["Ctrl", "L"], desc: "Đưa nhanh con trỏ lên thanh địa chỉ để kiểm tra URL/tên miền" },
+    { sw: "Chrome", keys: ["Ctrl", "Shift", "N"], desc: "Mở cửa sổ ẩn danh để tránh lưu phiên trên máy công cộng" },
+    { sw: "Chrome", keys: ["F12"], desc: "Mở DevTools kiểm tra chứng chỉ HTTPS và mã nguồn trang" },
+    { sw: "Scratch", keys: ["Space"], desc: "Chạy thử sự kiện bàn phím hoặc kiểm tra khối vòng lặp trên sân khấu" },
+    { sw: "Scratch", keys: ["Ctrl", "Z"], desc: "Hoàn tác thao tác kéo thả khối lệnh vừa thực hiện" },
+  ];
+
+  THP.pages["visitor-shortcuts-guide"] = function () {
+    const esc = THP.ui.escapeHtml;
+    const listEl = document.getElementById("sc-list");
+    const searchEl = document.getElementById("sc-search");
+    const swEl = document.getElementById("sc-sw");
+    if (!listEl) return;
+
+    function render() {
+      const q = (searchEl?.value || "").trim().toLowerCase();
+      const swVal = swEl?.value || "ALL";
+      const canonicalFilter = swVal === "ALL" ? "ALL" : canonicalSoftware(swVal);
+
+      const items = SHORTCUTS_DATA.filter((item) => {
+        const matchSw =
+          canonicalFilter === "ALL" ||
+          canonicalSoftware(item.sw).toLowerCase() === canonicalFilter.toLowerCase();
+        const text = `${item.sw} ${item.keys.join(" ")} ${item.desc}`.toLowerCase();
+        const matchQ = !q || text.includes(q);
+        return matchSw && matchQ;
+      });
+
+      if (!items.length) {
+        listEl.innerHTML = THP.ui.renderStatePlaceholder("empty");
+        const resetBtn = listEl.querySelector("[data-state-reset]");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            if (searchEl) searchEl.value = "";
+            if (swEl) swEl.value = "ALL";
+            render();
+          });
+        }
+        return;
+      }
+
+      listEl.innerHTML = `
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>Phần mềm</th><th>Tổ hợp phím tắt</th><th>Công dụng thực hành CSE122</th></tr></thead>
+          <tbody>${items
+            .map(
+              (it) => `<tr>
+                <td>${THP.ui.softwareBadge(it.sw)}</td>
+                <td style="white-space:nowrap;">${it.keys.map((k) => `<kbd>${esc(k)}</kbd>`).join(" + ")}</td>
+                <td>${esc(it.desc)}</td>
+              </tr>`
+            )
+            .join("")}</tbody>
+        </table></div>`;
+    }
+
+    searchEl?.addEventListener("input", render);
+    swEl?.addEventListener("change", render);
+    THP.ui.attachStateControls("sc-list", render);
+    render();
+  };
+
+  const SW_DESCRIPTIONS = {
+    Word: "Soạn thảo văn bản chuẩn hành chính, định dạng đoạn văn, chèn bảng biểu và tạo mục lục tự động.",
+    Excel: "Xử lý bảng tính, áp dụng hàm SUM, IF, VLOOKUP, sắp xếp lọc dữ liệu và vẽ biểu đồ trực quan.",
+    PowerPoint: "Thiết kế bài thuyết trình học thuật, thêm trang chiếu, áp dụng Theme, SmartArt và hiệu ứng chuyển trang.",
+    "File Explorer": "Quản lý cây thư mục, tạo/đổi tên/sắp xếp tệp tin và tối ưu thao tác trên hệ điều hành Windows.",
+    Chrome: "Nhận diện tên miền, kiểm tra chứng chỉ HTTPS, phòng tránh giả mạo (Phishing) và an toàn thông tin mạng.",
+    Scratch: "Rèn luyện tư duy thuật toán trực quan bằng khối lệnh lặp, điều kiện và điều khiển nhân vật trên sân khấu.",
+  };
+
+  THP.pages["visitor-software-catalog"] = function () {
+    const esc = THP.ui.escapeHtml;
+    const gridEl = document.getElementById("software-catalog-grid");
+    if (!gridEl) return;
+
+    const render = () => {
+      const softwares = (THP.api.list("softwareTitles") || []).filter((s) => s.status !== "archived");
+      const practices = (THP.api.list("practices") || []).filter(isPracticeVisible);
+      const lessons = (THP.api.list("lessons") || []).filter(isLessonVisible);
+      const chapters = (THP.api.list("chapters") || []).filter(isChapterVisible);
+
+      if (!softwares.length) {
+        gridEl.innerHTML = THP.ui.renderStatePlaceholder("empty");
+        return;
+      }
+
+      gridEl.innerHTML = `
+        <div class="grid grid-3">${softwares
+          .map((sw) => {
+            const cname = canonicalSoftware(sw.name);
+            const swPractices = practices.filter(
+              (p) => String(p.softwareTitleId) === String(sw.id) || canonicalSoftware(p.software) === cname
+            );
+            const linkedChapterIds = new Set(swPractices.map((p) => String(p.chapterId)));
+            chapters.forEach((ch) => {
+              if (inferSoftware(ch, []) === cname) linkedChapterIds.add(String(ch.id));
+            });
+            const swLessons = lessons.filter((l) => linkedChapterIds.has(String(l.chapterId)));
+            const desc = sw.description || SW_DESCRIPTIONS[cname] || "Phần mềm thực hành chuẩn đề cương môn Tin học đại cương CSE122.";
+            const previewHref = swPractices[0]
+              ? `visitor-practice-preview.html?id=${encodeURIComponent(swPractices[0].id)}`
+              : `visitor-practice-preview.html?sw=${encodeURIComponent(cname)}`;
+
+            return `<article class="card card-hover" style="display:flex;flex-direction:column;justify-content:space-between;gap:0.85rem;">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.6rem;">
+                  ${THP.ui.softwareBadge(sw.name)}
+                  <span class="badge badge-neutral">${swPractices.length} bài TH · ${swLessons.length} bài giảng</span>
+                </div>
+                <h3 style="margin-bottom:0.4rem;">${esc(sw.name)}</h3>
+                <p style="font-size:0.88rem;margin:0;">${esc(desc)}</p>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;padding-top:0.5rem;border-top:1px solid var(--border-color);">
+                <a href="${previewHref}" class="btn btn-sm btn-primary">🖥️ Thử mô phỏng</a>
+                <a href="visitor-course-overview.html" class="btn btn-sm btn-secondary">📚 Xem chương trình</a>
+              </div>
+            </article>`;
+          })
+          .join("")}</div>`;
+    };
+
+    THP.ui.attachStateControls("software-catalog-grid", render);
+    render();
+  };
 })();

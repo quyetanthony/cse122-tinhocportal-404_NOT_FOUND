@@ -684,24 +684,75 @@
     }
   };
 
+  const ANN_STORAGE_KEY = "tinhocportal_announcements_v1";
+  const DEFAULT_ANNOUNCEMENTS = [
+    {
+      id: "ann-01",
+      className: "Toàn khóa",
+      author: "TS. Đỗ Hoàng Nam",
+      title: "Nhắc hạn hoàn thành bài thực hành Word & Excel tuần này",
+      content: "Sinh viên hoàn thành tối thiểu 2 bài thực hành mô phỏng (Định dạng tiêu đề & Tính tổng vùng ô) và làm trắc nghiệm củng cố trước Chủ nhật.",
+      pinned: true,
+      createdAt: "2026-12-20",
+    },
+    {
+      id: "ann-02",
+      className: "CSE122-N01",
+      author: "ThS. Vũ Lan Phương",
+      title: "Hướng dẫn xem nhận xét & nộp lại bài bị từ chối",
+      content: "Những bài có trạng thái 'Bị từ chối' cần đọc kỹ phản hồi của giảng viên trong mục Kết quả nộp bài, sau đó thực hiện lại đủ bước và nộp lại.",
+      pinned: false,
+      createdAt: "2026-12-22",
+    },
+  ];
+
+  function loadAnnouncements() {
+    try {
+      const raw = localStorage.getItem(ANN_STORAGE_KEY);
+      if (!raw) {
+        localStorage.setItem(ANN_STORAGE_KEY, JSON.stringify(DEFAULT_ANNOUNCEMENTS));
+        return [...DEFAULT_ANNOUNCEMENTS];
+      }
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [...DEFAULT_ANNOUNCEMENTS];
+    } catch {
+      return [...DEFAULT_ANNOUNCEMENTS];
+    }
+  }
+
+  function saveAnnouncements(items) {
+    localStorage.setItem(ANN_STORAGE_KEY, JSON.stringify(items));
+  }
+
   window.THP.pages["teacher-quiz-manage"] = function () {
     const form = document.getElementById("quiz-manage-form");
+    const chapterSel = document.getElementById("qm-chapter");
+    const swSel = document.getElementById("qm-sw");
     const root = document.getElementById("quiz-manage-list");
+
+    populateChapterSelect(chapterSel);
+    populateSoftwareSelect(swSel, false);
+
     const render = () => {
       const list = safeList("quizzes");
       const chapters = safeList("chapters");
       const practices = safeList("practices");
       const chapterMap = new Map(chapters.map((c) => [String(c.id), c]));
+      if (!list.length) {
+        root.innerHTML = window.THP.ui.renderStatePlaceholder("empty");
+        return;
+      }
       root.innerHTML = `<div class="table-wrap"><table class="data-table">
-        <thead><tr><th>Câu hỏi</th><th>Phần mềm</th><th>Đáp án đúng</th><th>Trạng thái</th><th>Hành động</th></tr></thead>
+        <thead><tr><th>Câu hỏi</th><th>Chương</th><th>Phần mềm</th><th>Đáp án đúng</th><th>Trạng thái</th><th>Hành động</th></tr></thead>
         <tbody>${list
           .map((q) => {
             const ch = chapterMap.get(String(q.chapterId));
             const sw = canonicalSoftware(q.software) || inferSoftwareFromChapter(ch, practices) || "Chung";
             return `<tr>
-              <td style="max-width:360px;"><strong>${escapeHtml(q.question)}</strong><div class="text-muted" style="font-size:0.78rem;">💡 ${escapeHtml(q.explanation)}</div></td>
+              <td style="max-width:340px;"><strong>${escapeHtml(q.question)}</strong><div class="text-muted" style="font-size:0.78rem;">💡 ${escapeHtml(q.explanation || "")}</div></td>
+              <td style="font-size:0.84rem;">${escapeHtml(ch ? ch.title : q.chapterId || "—")}</td>
               <td>${softwareBadge(sw)}</td>
-              <td><span class="badge badge-success">${String.fromCharCode(65 + q.correctIndex)}</span></td>
+              <td><span class="badge badge-success">${String.fromCharCode(65 + Number(q.correctIndex || 0))}</span></td>
               <td>${statusBadge(q.status || "active")}</td>
               <td><button class="btn btn-sm btn-ghost" data-arch-q="${escapeHtml(q.id)}">${q.status === "archived" ? "Mở lại" : "Lưu trữ"}</button></td>
             </tr>`;
@@ -711,7 +762,9 @@
       root.querySelectorAll("[data-arch-q]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const item = window.THP.api.get("quizzes", btn.dataset.archQ);
+          if (!item) return;
           window.THP.api.update("quizzes", item.id, { status: item.status === "archived" ? "active" : "archived" });
+          toast(item.status === "archived" ? "✓ Đã mở lại câu hỏi." : "📦 Đã lưu trữ câu hỏi.", "info");
           render();
         });
       });
@@ -719,40 +772,87 @@
     form?.addEventListener("submit", (e) => {
       e.preventDefault();
       const qText = document.getElementById("qm-question").value.trim();
+      const opts = [
+        document.getElementById("qm-a").value.trim(),
+        document.getElementById("qm-b").value.trim(),
+        document.getElementById("qm-c").value.trim(),
+        document.getElementById("qm-d").value.trim(),
+      ].filter(Boolean);
       if (qText.length < 8) {
         toast("Câu hỏi cần ít nhất 8 ký tự.", "warning");
         return;
       }
-      const swVal = canonicalSoftware(document.getElementById("qm-sw").value);
+      if (opts.length < 2) {
+        toast("Vui lòng nhập tối thiểu 2 phương án trả lời.", "warning");
+        return;
+      }
+      const correctIndex = Number(document.getElementById("qm-correct").value);
+      if (correctIndex >= opts.length) {
+        toast("Đáp án đúng phải thuộc danh sách phương án đã nhập.", "warning");
+        return;
+      }
+      const swVal = canonicalSoftware(swSel?.value || "Word");
       const activeChapters = getActiveChapters();
       const practices = safeList("practices");
-      const matchedCh =
-        activeChapters.find((c) => inferSoftwareFromChapter(c, practices) === swVal) || activeChapters[0];
+      const chosenChapterId =
+        (chapterSel && chapterSel.value) ||
+        activeChapters.find((c) => inferSoftwareFromChapter(c, practices) === swVal)?.id ||
+        activeChapters[0]?.id ||
+        "ch01";
       window.THP.api.create("quizzes", {
-        chapterId: matchedCh?.id || "ch01",
+        chapterId: chosenChapterId,
         software: swVal,
         question: qText,
-        options: [
-          document.getElementById("qm-a").value.trim(),
-          document.getElementById("qm-b").value.trim(),
-          document.getElementById("qm-c").value.trim(),
-          document.getElementById("qm-d").value.trim(),
-        ],
-        correctIndex: Number(document.getElementById("qm-correct").value),
+        options: opts,
+        correctIndex,
         explanation: document.getElementById("qm-explain").value.trim(),
         status: "active",
       });
       form.reset();
+      populateChapterSelect(chapterSel);
+      populateSoftwareSelect(swSel, false);
       toast("✓ Đã thêm câu hỏi mới vào ngân hàng đề!", "success");
       render();
     });
+    attachStateControls("quiz-manage-list", render);
     render();
   };
 
   window.THP.pages["teacher-class-management"] = function () {
     const root = document.getElementById("class-mgmt-root");
-    const classes = safeList("classes");
+    const storedClasses = safeList("classes");
     const students = safeList("users").filter((u) => u.role === "student");
+    const submissions = safeList("submissions").filter((s) => s.status !== "archived");
+    const practices = safeList("practices").filter((p) => p.status !== "archived");
+
+    const classes = storedClasses.length
+      ? storedClasses
+      : (() => {
+          const grouped = new Map();
+          students.forEach((st) => {
+            const code = (st.className || "CSE122-N01").trim() || "CSE122-N01";
+            if (!grouped.has(code)) grouped.set(code, []);
+            grouped.get(code).push(st);
+          });
+          if (!grouped.size) {
+            grouped.set("CSE122-N01", []);
+          }
+          return Array.from(grouped.entries()).map(([code, members]) => {
+            const memberIds = new Set(members.map((m) => String(m.id)));
+            const classSubs = submissions.filter((s) => memberIds.has(String(s.studentId)));
+            const denom = Math.max(1, members.length * Math.max(1, practices.length));
+            const avgProgress = members.length ? Math.min(100, Math.round((classSubs.length / denom) * 100)) : 0;
+            return {
+              code,
+              name: `Tin học đại cương — Nhóm ${code}`,
+              schedule: "Phòng máy thực hành CSE122",
+              studentCount: members.length,
+              avgProgress,
+              status: "active",
+            };
+          });
+        })();
+
     if (root) {
       root.innerHTML = `
         <div class="grid grid-3 mb-3">
@@ -762,20 +862,21 @@
                 <div style="display:flex;justify-content:space-between;"><span class="badge badge-primary">${escapeHtml(c.code)}</span>${statusBadge(c.status)}</div>
                 <h3 class="mt-1">${escapeHtml(c.name)}</h3>
                 <p style="font-size:0.84rem;">${escapeHtml(c.schedule)}</p>
-                <div style="font-size:0.84rem;margin-bottom:0.4rem;">Sĩ số: <strong>${c.studentCount}</strong> · Tiến độ TB: <strong>${c.avgProgress}%</strong></div>
+                <div style="font-size:0.84rem;margin-bottom:0.4rem;">Sĩ số: <strong>${c.studentCount}</strong> · Tiến độ nộp bài TB: <strong>${c.avgProgress}%</strong></div>
                 <div class="progress"><div class="progress-bar" style="width:${c.avgProgress}%"></div></div>
               </div>`
             )
             .join("")}
         </div>
         <div class="card">
-          <div class="card-header"><h3 style="margin:0;">Danh sách sinh viên tiêu biểu</h3></div>
+          <div class="card-header"><h3 style="margin:0;">Danh sách sinh viên (${students.length})</h3></div>
           <div class="table-wrap"><table class="data-table">
-            <thead><tr><th>MSSV</th><th>Họ tên</th><th>Email</th><th>Lớp</th><th>Trạng thái</th></tr></thead>
+            <thead><tr><th>MSSV</th><th>Họ tên</th><th>Email</th><th>Lớp</th><th>Bài đã nộp</th><th>Trạng thái</th></tr></thead>
             <tbody>${students
-              .map(
-                (s) => `<tr><td class="mono">${escapeHtml(s.studentCode || "—")}</td><td><strong>${escapeHtml(s.name)}</strong></td><td>${escapeHtml(s.email)}</td><td>${escapeHtml(s.className || "CSE122")}</td><td>${statusBadge(s.status)}</td></tr>`
-              )
+              .map((s) => {
+                const count = submissions.filter((sub) => String(sub.studentId) === String(s.id)).length;
+                return `<tr><td class="mono">${escapeHtml(s.studentCode || s.id)}</td><td><strong>${escapeHtml(s.name)}</strong></td><td>${escapeHtml(s.email)}</td><td>${escapeHtml(s.className || "CSE122-N01")}</td><td><strong>${count}</strong></td><td>${statusBadge(s.status)}</td></tr>`;
+              })
               .join("")}</tbody>
           </table></div>
         </div>`;
@@ -785,12 +886,18 @@
   window.THP.pages["teacher-announcements"] = function () {
     const form = document.getElementById("ann-form");
     const root = document.getElementById("ann-list");
+    if (!root) return;
+
     const render = () => {
-      const list = safeList("announcements");
+      const list = loadAnnouncements().sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
+      if (!list.length) {
+        root.innerHTML = window.THP.ui.renderStatePlaceholder("empty");
+        return;
+      }
       root.innerHTML = list
         .map(
           (a) => `<article class="card mb-2">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;gap:0.5rem;flex-wrap:wrap;">
               <span class="badge badge-primary">${escapeHtml(a.className)}</span>
               <span class="text-muted" style="font-size:0.8rem;">${formatDate(a.createdAt)} · ${escapeHtml(a.author)}</span>
             </div>
@@ -805,20 +912,29 @@
       const title = document.getElementById("ann-title").value.trim();
       const content = document.getElementById("ann-content").value.trim();
       if (title.length < 4 || content.length < 6) {
-        toast("Vui lòng nhập tiêu đề và nội dung thông báo.", "warning");
+        toast("Vui lòng nhập tiêu đề (>= 4 ký tự) và nội dung thông báo (>= 6 ký tự).", "warning");
         return;
       }
-      window.THP.api.create("announcements", {
+      const all = loadAnnouncements();
+      const record = {
+        id: "ann-" + Date.now(),
         className: document.getElementById("ann-class").value,
         author: window.THP.auth.getCurrentUser().name,
         title,
         content,
-        pinned: document.getElementById("ann-pin").checked,
-      });
+        pinned: Boolean(document.getElementById("ann-pin").checked),
+        createdAt: new Date().toISOString().slice(0, 10),
+      };
+      all.unshift(record);
+      saveAnnouncements(all);
+      try {
+        window.THP.api.logAction("POST_ANNOUNCEMENT", record.className, record.title);
+      } catch {}
       form.reset();
       toast("📢 Đã đăng thông báo tới lớp học!", "success");
       render();
     });
+    attachStateControls("ann-list", render);
     render();
   };
 })();

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TinHocPortal — Hệ thống hỗ trợ giảng dạy và học tập môn Tin học đại cương (CSE122)" />
+  <title>Ngân hàng câu hỏi trắc nghiệm — TinHocPortal (CSE122)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="teacher-quiz-manage" data-layout="portal" data-role="teacher">
+  <main>
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb"><a href="teacher-dashboard.html">Giảng viên</a> / <span>Ngân hàng đề</span></div>
+      <h1>Quản lý Ngân hàng câu hỏi trắc nghiệm</h1>
+      <p>Thêm câu hỏi mới kèm giải thích đáp án để củng cố kiến thức cho sinh viên ngay sau khi chọn.</p>
+    </div>
+  </div>
+  <div class="card mb-3">
+    <form id="quiz-manage-form">
+      <div class="grid grid-3">
+        <div class="form-group"><label class="form-label" for="qm-chapter">Chương học *</label><select id="qm-chapter" class="form-select"></select></div>
+        <div class="form-group"><label class="form-label" for="qm-sw">Chủ đề phần mềm</label><select id="qm-sw" class="form-select"><option value="Word">Word</option><option value="Excel">Excel</option><option value="PowerPoint">PowerPoint</option><option value="File Explorer">File Explorer</option><option value="Chrome">Chrome</option><option value="Scratch">Scratch</option></select></div>
+        <div class="form-group"><label class="form-label" for="qm-correct">Đáp án đúng</label><select id="qm-correct" class="form-select"><option value="0">Đáp án A</option><option value="1">Đáp án B</option><option value="2">Đáp án C</option><option value="3">Đáp án D</option></select></div>
+      </div>
+      <div class="form-group"><label class="form-label" for="qm-question">Nội dung câu hỏi *</label><input id="qm-question" class="form-control" placeholder="Nhập câu hỏi trắc nghiệm..." required /></div>
+      <div class="grid grid-2">
+        <div class="form-group"><label class="form-label" for="qm-a">Phương án A</label><input id="qm-a" class="form-control" required /></div>
+        <div class="form-group"><label class="form-label" for="qm-b">Phương án B</label><input id="qm-b" class="form-control" required /></div>
+        <div class="form-group"><label class="form-label" for="qm-c">Phương án C</label><input id="qm-c" class="form-control" required /></div>
+        <div class="form-group"><label class="form-label" for="qm-d">Phương án D</label><input id="qm-d" class="form-control" required /></div>
+      </div>
+      <div class="form-group"><label class="form-label" for="qm-explain">Giải thích chi tiết khi sinh viên xem đáp án</label><input id="qm-explain" class="form-control" placeholder="Vì sao đáp án này đúng..." required /></div>
+      <button type="submit" class="btn btn-primary">➕ Thêm câu hỏi vào ngân hàng</button>
+    </form>
+  </div>
+  <div id="quiz-manage-list"></div>
+</main>
+  <script src="js/seed-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/ai-assistant.js"></script>
+  <script src="js/modules/pages-teacher.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

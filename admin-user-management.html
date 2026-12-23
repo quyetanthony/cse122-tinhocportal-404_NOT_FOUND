@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TinHocPortal — Hệ thống hỗ trợ giảng dạy và học tập môn Tin học đại cương (CSE122)" />
+  <title>Quản lý người dùng &amp; Phân quyền — TinHocPortal (CSE122)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="task09" data-page="admin-user-management" data-layout="portal" data-role="admin">
+  <main>
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb"><a href="admin-dashboard.html">Quản trị viên</a> / <span>Quản lý người dùng</span></div>
+      <h1>Quản lý người dùng &amp; Phân quyền (C/R/U/Vô hiệu hóa)</h1>
+      <p>Thêm mới tài khoản, thay đổi vai trò Sinh viên / Giảng viên / Quản trị viên và vô hiệu hóa tài khoản vi phạm hoặc bảo lưu.</p>
+    </div>
+  </div>
+  <div class="card mb-3">
+    <form id="admin-user-form" novalidate>
+      <div class="grid grid-3">
+        <div class="form-group"><label class="form-label" for="au-name">Họ và tên *</label><input id="au-name" class="form-control" placeholder="Trần Văn B" required /></div>
+        <div class="form-group"><label class="form-label" for="au-email">Email *</label><input id="au-email" type="email" class="form-control" placeholder="user@tinhocportal.edu.vn" required /></div>
+        <div class="form-group"><label class="form-label" for="au-role">Vai trò</label><select id="au-role" class="form-select"><option value="student">Sinh viên</option><option value="teacher">Giảng viên</option><option value="admin">Quản trị viên</option></select></div>
+      </div>
+      <div class="grid grid-3">
+        <div class="form-group"><label class="form-label" for="au-code">Mã số SV / GV</label><input id="au-code" class="form-control mono" placeholder="2451060205" /></div>
+        <div class="form-group"><label class="form-label" for="au-class">Lớp / Đơn vị</label><input id="au-class" class="form-control" placeholder="CSE122-N01" /></div>
+        <div class="form-group" id="au-password-group">
+          <label class="form-label" for="au-password">Mật khẩu demo *</label>
+          <input id="au-password" class="form-control" type="password" autocomplete="new-password" minlength="6" required />
+          <small class="form-hint">Tối thiểu 6 ký tự. Chỉ dùng mật khẩu thử nghiệm.</small>
+        </div>
+      </div>
+      <div class="page-header-actions">
+        <button type="submit" id="au-submit" class="btn btn-primary">➕ Thêm người dùng</button>
+        <button type="button" id="au-cancel" class="btn btn-secondary" hidden>Hủy sửa</button>
+      </div>
+    </form>
+  </div>
+  <div class="toolbar">
+    <input id="au-search" aria-label="Tìm theo tên hoặc email" type="search" class="form-control search-box" placeholder="Tìm theo tên hoặc email..." />
+    <select id="au-role-filter" class="form-select" aria-label="Lọc vai trò"><option value="ALL">Tất cả vai trò</option><option value="student">Sinh viên</option><option value="teacher">Giảng viên</option><option value="admin">Quản trị viên</option></select>
+  </div>
+  <div id="admin-users-root"></div>
+</main>
+  <script src="js/seed-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/ai-assistant.js"></script>
+  <script src="js/modules/pages-admin.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

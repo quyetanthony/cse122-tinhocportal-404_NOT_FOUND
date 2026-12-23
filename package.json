@@ -19,7 +19,7 @@
     "software-simulator",
     "frontend"
   ],
-  "author": "Nhóm 3 sinh viên – CSE122 (SV1, SV2, SV3)",
+  "author": "Nhóm 404_NOT_FOUND – CSE122 (Phạm Hoàng Hải, Đỗ Thị Ngọc Ánh, Ngô Sỹ Quyết)",
   "license": "MIT",
   "devDependencies": {
     "prettier": "^3.3.3"

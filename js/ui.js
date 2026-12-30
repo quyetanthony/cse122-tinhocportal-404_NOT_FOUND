@@ -96,9 +96,149 @@
       .replace(/"/g, "&quot;");
   }
 
+  const NOTIF_STORAGE_KEY = "tinhocportal_notifications_v1";
+
+  function safeHref(rawLink) {
+    const link = String(rawLink || "").trim();
+    return /^[a-zA-Z0-9._-]+\.html(?:[?#][^\s"<>]*)?$/.test(link) ? link : "index.html";
+  }
+
+  function buildDefaultNotifications() {
+    let pendingCount = 0;
+    try {
+      const subs = window.THP.api.list("submissions") || [];
+      pendingCount = subs.filter((s) => s.status === "pending").length;
+    } catch {}
+    return [
+      {
+        id: "nt-01",
+        title: "Chào mừng đến với TinHocPortal (CSE122)",
+        message: "Hệ thống đã sẵn sàng đủ 6 chương Tin học đại cương kèm mô phỏng phần mềm từng bước và trắc nghiệm giải thích.",
+        link: "visitor-course-overview.html",
+        read: false,
+        createdAt: "2026-12-23",
+      },
+      {
+        id: "nt-02",
+        title: `Có ${pendingCount} bài thực hành đang chờ giảng viên chấm`,
+        message: "Giảng viên có thể mở mục Chấm bài nộp để ghi điểm và phản hồi trực tiếp cho sinh viên.",
+        link: "teacher-grading.html",
+        read: false,
+        createdAt: "2026-12-22",
+      },
+      {
+        id: "nt-03",
+        title: "Cập nhật ngân hàng câu hỏi & cẩm nang phím tắt",
+        message: "Đã bổ sung bộ phím tắt cho Word, Excel, PowerPoint, File Explorer, Chrome và Scratch.",
+        link: "visitor-shortcuts-guide.html",
+        read: true,
+        createdAt: "2026-12-21",
+      },
+    ];
+  }
+
+  function getNotifications() {
+    try {
+      const fromApi = window.THP.api.list("notifications");
+      if (Array.isArray(fromApi) && fromApi.length) {
+        return { source: "api", items: fromApi };
+      }
+    } catch {}
+    try {
+      const raw = localStorage.getItem(NOTIF_STORAGE_KEY);
+      if (!raw) {
+        const defaults = buildDefaultNotifications();
+        localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(defaults));
+        return { source: "local", items: defaults };
+      }
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return { source: "local", items: parsed };
+    } catch {}
+    return { source: "local", items: buildDefaultNotifications() };
+  }
+
+  function refreshTopbarBadge() {
+    const bell = document.getElementById("thp-notif-bell") || document.querySelector('.topbar a[href="notifications.html"]');
+    if (!bell) return;
+    const { items } = getNotifications();
+    const unread = items.filter((n) => !n.read).length;
+    bell.title = `Thông báo (${unread} chưa đọc)`;
+    bell.setAttribute("aria-label", `Thông báo (${unread} chưa đọc)`);
+    let dot = bell.querySelector(".notif-dot");
+    if (unread > 0 && !dot) {
+      dot = document.createElement("span");
+      dot.className = "notif-dot";
+      bell.appendChild(dot);
+    } else if (unread === 0 && dot) {
+      dot.remove();
+    }
+  }
+
+  function saveNotifications(items) {
+    localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(items));
+    refreshTopbarBadge();
+  }
+
+  function pushNotification({ title, message, link = "notifications.html" } = {}) {
+    try {
+      const { source, items } = getNotifications();
+      if (source === "api") {
+        window.THP.api.create("notifications", {
+          title: String(title || "Thông báo mới"),
+          message: String(message || ""),
+          link: safeHref(link),
+          read: false,
+        });
+        refreshTopbarBadge();
+        return;
+      }
+      const record = {
+        id: "nt-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        title: String(title || "Thông báo mới"),
+        message: String(message || ""),
+        link: safeHref(link),
+        read: false,
+        createdAt: new Date().toISOString().slice(0, 10),
+      };
+      items.unshift(record);
+      saveNotifications(items);
+    } catch {}
+  }
+
+  function refreshShellUser() {
+    const user = window.THP.auth.getCurrentUser();
+    const role = window.THP.auth.getRole();
+    const roleSel = document.getElementById("thp-role-select");
+    if (roleSel) roleSel.value = role;
+
+    const chip = document.getElementById("thp-user-chip");
+    if (chip) {
+      chip.href = role === "visitor" ? "login.html" : "profile.html";
+      chip.className = `btn btn-sm ${role === "visitor" ? "btn-primary" : "btn-secondary"}`;
+      const shortName = String(user.name || "Người dùng").trim().split(/\s+/).slice(-1)[0];
+      chip.textContent = role === "visitor" ? "Đăng nhập" : `${user.avatar || "U"} · ${shortName}`;
+    }
+
+    const sbAvatar = document.getElementById("thp-sidebar-avatar");
+    if (sbAvatar) sbAvatar.textContent = user.avatar || "TH";
+    const sbName = document.getElementById("thp-sidebar-name");
+    if (sbName) sbName.textContent = user.name || "";
+    const sbMeta = document.getElementById("thp-sidebar-meta");
+    if (sbMeta) {
+      sbMeta.textContent = `${window.THP.auth.ROLE_LABELS[role] || "Khách"} · ${user.className || "CSE122"}`;
+    }
+  }
+
   function applyTheme(theme) {
-    document.documentElement.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
-    window.THP.api.setConfig({ theme: theme === "dark" ? "dark" : "light" });
+    const next = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    try {
+      window.THP.api.setConfig({ theme: next });
+    } catch {}
+    const toggleBtn = document.getElementById("thp-theme-toggle");
+    if (toggleBtn) toggleBtn.textContent = next === "dark" ? "☀️" : "🌙";
+    const themeSel = document.getElementById("set-theme");
+    if (themeSel && themeSel.value !== next) themeSel.value = next;
   }
 
   function initTheme() {
@@ -124,12 +264,7 @@
   function renderTopbar(isPublic) {
     const user = window.THP.auth.getCurrentUser();
     const role = window.THP.auth.getRole();
-    let notifs = [];
-    try {
-      notifs = window.THP.api.list("notifications") || [];
-    } catch {
-      notifs = [];
-    }
+    const { items: notifs } = getNotifications();
     const unread = notifs.filter((n) => !n.read).length;
     const file = currentFile();
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
@@ -176,12 +311,12 @@
         <button class="icon-btn" id="thp-theme-toggle" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng Tối">
           ${isDark ? "☀️" : "🌙"}
         </button>
-        <a href="notifications.html" class="icon-btn" title="Thông báo (${unread} chưa đọc)" aria-label="Thông báo">
+        <a href="notifications.html" id="thp-notif-bell" class="icon-btn" title="Thông báo (${unread} chưa đọc)" aria-label="Thông báo (${unread} chưa đọc)">
           🔔
           ${unread > 0 ? `<span class="notif-dot"></span>` : ""}
         </a>
         <a href="settings.html" class="icon-btn" title="Cài đặt" aria-label="Cài đặt">⚙️</a>
-        <a href="${role === "visitor" ? "login.html" : "profile.html"}" class="btn btn-sm ${
+        <a href="${role === "visitor" ? "login.html" : "profile.html"}" id="thp-user-chip" class="btn btn-sm ${
       role === "visitor" ? "btn-primary" : "btn-secondary"
     }">
           ${role === "visitor" ? "Đăng nhập" : `${escapeHtml(user.avatar || "U")} · ${escapeHtml(String(user.name || "Người dùng").trim().split(/\s+/).slice(-1)[0])}`}
@@ -197,10 +332,9 @@
       }
     });
 
-    header.querySelector("#thp-theme-toggle").addEventListener("click", (e) => {
+    header.querySelector("#thp-theme-toggle").addEventListener("click", () => {
       const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
       applyTheme(next);
-      e.currentTarget.textContent = next === "dark" ? "☀️" : "🌙";
     });
 
     return header;
@@ -220,10 +354,10 @@
     aside.innerHTML = `
       <div class="card" style="padding: 0.85rem; background: var(--bg-subtle); border: none;">
         <div style="display:flex; align-items:center; gap:0.7rem;">
-          <div class="brand-mark" style="width:38px;height:38px;font-size:0.85rem;">${escapeHtml(user.avatar || "TH")}</div>
+          <div id="thp-sidebar-avatar" class="brand-mark" style="width:38px;height:38px;font-size:0.85rem;">${escapeHtml(user.avatar || "TH")}</div>
           <div style="min-width:0;">
-            <div style="font-weight:700;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(user.name)}</div>
-            <div class="text-muted" style="font-size:0.76rem;">${escapeHtml(window.THP.auth.ROLE_LABELS[role] || "Khách")} · ${escapeHtml(user.className || "CSE122")}</div>
+            <div id="thp-sidebar-name" style="font-weight:700;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(user.name)}</div>
+            <div id="thp-sidebar-meta" class="text-muted" style="font-size:0.76rem;">${escapeHtml(window.THP.auth.ROLE_LABELS[role] || "Khách")} · ${escapeHtml(user.className || "CSE122")}</div>
           </div>
         </div>
       </div>
@@ -264,7 +398,11 @@
         <ul class="sidebar-nav">
           <li><a href="profile.html" class="${file === "profile.html" ? "active" : ""}"><span>🪪</span><span>Hồ sơ cá nhân</span></a></li>
           <li><a href="settings.html" class="${file === "settings.html" ? "active" : ""}"><span>⚙️</span><span>Cài đặt giao diện</span></a></li>
-          <li><a href="login.html" id="thp-logout-link" data-thp-logout="true"><span>🚪</span><span>Đổi tài khoản / Đăng xuất</span></a></li>
+          ${
+            user.id === "guest" || role === "visitor"
+              ? `<li><a href="login.html" id="thp-login-link"><span>🔐</span><span>Đăng nhập tài khoản</span></a></li>`
+              : `<li><a href="login.html" id="thp-logout-link" data-thp-logout="true"><span>🚪</span><span>Đổi tài khoản / Đăng xuất</span></a></li>`
+          }
         </ul>
       </div>
     `;
@@ -587,6 +725,7 @@
 
   window.THP.ui = {
     escapeHtml,
+    safeHref,
     mountShell,
     toast,
     softwareBadge,
@@ -596,5 +735,10 @@
     renderStatePlaceholder,
     setFieldError,
     applyTheme,
+    getNotifications,
+    saveNotifications,
+    pushNotification,
+    refreshTopbarBadge,
+    refreshShellUser,
   };
 })();

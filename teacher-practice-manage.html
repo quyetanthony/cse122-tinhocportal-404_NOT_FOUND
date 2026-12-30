@@ -49,10 +49,14 @@
       </div>
       <div class="form-group"><label class="form-label" for="pr-expected">Kết quả mong đợi *</label><input id="pr-expected" class="form-control" placeholder="Mô tả tiêu chí đạt của bài thực hành..." required /></div>
       <div class="form-group">
-        <label class="form-label" for="pr-steps">Danh sách bước thao tác (mỗi dòng: <code>Tab|action|Mô tả bước</code>)</label>
-        <textarea id="pr-steps" class="form-textarea mono" rows="3" placeholder="Home|bold|Nhấn In đậm tiêu đề&#10;Insert|insert-table|Chèn bảng biểu 3 cột"></textarea>
+        <label class="form-label" for="pr-steps">Danh sách bước thao tác (mỗi dòng: <code>Tab|action|Mô tả bước</code> — để trống sẽ tạo bước mẫu chuẩn theo phần mềm)</label>
+        <textarea id="pr-steps" class="form-textarea mono" rows="3" placeholder="Home|select-title|Chọn dòng tiêu đề&#10;Home|bold|Nhấn In đậm tiêu đề"></textarea>
+        <div id="pr-steps-hint" class="form-hint"></div>
       </div>
-      <button type="submit" id="pr-submit-btn" class="btn btn-primary">➕ Tạo bài thực hành</button>
+      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+        <button type="submit" id="pr-submit-btn" class="btn btn-primary">➕ Tạo bài thực hành</button>
+        <button type="button" id="pr-cancel-btn" class="btn btn-secondary" hidden>Hủy sửa</button>
+      </div>
     </form>
   </div>
   <div class="toolbar">

@@ -21,7 +21,7 @@ Mỗi giao diện thực tế đã duyệt = **1 video OBS** gồm đầy đủ 
   - `SV2-02-student-quiz-and-result.mp4`
   - `SV2-03-admin-user-management.mp4`
   - `SV2-04-admin-curriculum-config.mp4`
-- **Ngô Sỹ Quyết (SV3 — `TASK-04`, `TASK-07`, `TASK-10`):**
+- **Ngô Sỹ Quyết (SV3 — `TASK-04`, `TASK-07`, `TASK-10`, `TASK-11`):**
   - `SV3-01-index-and-shared-pages.mp4`
   - `SV3-02-teacher-practice-and-lesson.mp4`
   - `SV3-03-teacher-grading-and-analysis.mp4`

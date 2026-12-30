@@ -2,6 +2,12 @@
 
 Tất cả các thay đổi quan trọng của dự án đều được ghi nhận theo chuẩn Conventional Commits.
 
+## [1.1.1] — 2026-12-30
+### Fixed (Rà soát chuyên sâu Responsive, Bảo vệ dữ liệu & Nghiệp vụ toàn hệ thống)
+- **Responsive Mobile/Tablet (`320px`, `390px`, `768px`, `1440px`):** khắc phục tràn ngang trên toàn bộ 31 trang (Topbar 2 hàng thống nhất ở `<= 640px`, chống tràn huy hiệu `index.html`, lưới thẻ chấm bài `teacher-grading.html`, bảng dữ liệu cuộn ngang độc lập không bóp dọc nút bấm, tôn trọng `[hidden]`), bổ sung `favicon.svg` cho cả 31 trang.
+- **Khung dùng chung & Trang cá nhân (`js/ui.js`, `pages-common.js`):** đồng bộ chuông thông báo Topbar với trung tâm thông báo theo thời gian thực, kiểm tra hợp lệ Họ tên & trạng thái Khách trên `profile.html`, kiểm tra URL JSON Server cục bộ & xác nhận trước khi khôi phục `db.json` trên `settings.html`, đồng bộ tức thì nút chuyển Dark Mode.
+- **Phân hệ Giảng viên & Quản trị viên (`pages-teacher.js`, `pages-admin.js`):** chuẩn hóa bước mô phỏng mặc định và kiểm tra mã `Tab|action` cho đủ 6 phần mềm, tự đồng bộ Chương ↔ Phần mềm, bổ sung nút *"Hủy sửa"* và chỉnh sửa câu hỏi trắc nghiệm (chặn trùng phương án), gắn thanh kiểm thử trạng thái UI và chốt chặn phân quyền Runtime trên toàn bộ 8 trang Giảng viên & 3 trang Quản trị viên; mở rộng `tests/check-links.js` quét trọn bộ 31 tệp HTML + 15 tệp JS.
+
 ## [1.1.0] — 2026-12-23
 ### Added
 - **Đạt trọn 25/25 màn hình bắt buộc + 6 màn hình mở rộng (31 trang HTML5, 15 tệp JS):**

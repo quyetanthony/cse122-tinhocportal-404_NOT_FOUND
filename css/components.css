@@ -12,6 +12,21 @@
   transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
 }
 
+/* Teacher Grading Card Grid */
+.grading-card-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.grading-controls-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
 .card-hover:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);

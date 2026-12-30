@@ -8,6 +8,7 @@
       content="TinHocPortal — Hệ thống hỗ trợ giảng dạy và học tập môn Tin học đại cương (CSE122)"
     />
     <title>Kết quả nộp bài — TinHocPortal</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -107,12 +108,17 @@
             const dateText = Number.isNaN(date.getTime())
               ? "Chưa có ngày"
               : dateFormat.format(date);
+            const rawScore = submission.score;
+            const hasScore =
+              typeof rawScore === "number" ||
+              (typeof rawScore === "string" && rawScore.trim() !== "");
+            const numericScore = hasScore ? Number(rawScore) : NaN;
             const grade =
               submission.status === "graded" &&
-              submission.score !== null &&
-              submission.score !== "" &&
-              Number.isFinite(Number(submission.score))
-                ? Number(submission.score) + "/10"
+              Number.isFinite(numericScore) &&
+              numericScore >= 0 &&
+              numericScore <= 10
+                ? numericScore + "/10"
                 : "Chưa có điểm";
             const answerText = typeof submission.answer === "string" ? submission.answer.trim() : "";
             const noteText = typeof submission.note === "string" ? submission.note.trim() : "";

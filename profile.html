@@ -25,7 +25,11 @@
     </div>
   </div>
   <div class="card" style="max-width:720px;">
-    <form id="profile-form">
+    <div id="profile-guest-banner" class="alert alert-info mb-2" hidden>
+      <span>ℹ️</span>
+      <div>Bạn đang xem ở chế độ <strong>Khách tham quan</strong>. Vui lòng <a href="login.html"><strong>đăng nhập tài khoản</strong></a> Sinh viên, Giảng viên hoặc Quản trị viên để chỉnh sửa và lưu hồ sơ cá nhân.</div>
+    </div>
+    <form id="profile-form" novalidate>
       <div class="grid grid-2">
         <div class="form-group"><label class="form-label" for="pf-name">Họ và tên</label><input id="pf-name" class="form-control" /></div>
         <div class="form-group"><label class="form-label" for="pf-email">Email (chỉ đọc)</label><input id="pf-email" class="form-control" readonly /></div>

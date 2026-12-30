@@ -42,6 +42,17 @@
         ids.add(String(id));
       }
     }
+    for (const user of db.users) {
+      if (
+        !user ||
+        typeof user.name !== "string" || !user.name.trim() ||
+        typeof user.email !== "string" || !user.email.trim() ||
+        !["student", "teacher", "admin"].includes(user.role) ||
+        !["active", "disabled"].includes(user.status)
+      ) {
+        throw new Error("Bản ghi người dùng không hợp lệ: " + (user?.id ?? "không rõ ID"));
+      }
+    }
     return db;
   }
 
@@ -61,8 +72,13 @@
   function loadDB() {
     const raw = localStorage.getItem(DB_KEY);
     if (raw === null) return reset(); // Chỉ dùng mẫu khi chưa có dữ liệu.
-    // Mỗi lần parse đã tạo bản sao mới, không cần clone lại khi đọc.
-    return validateDB(JSON.parse(raw));
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      throw new Error("Dữ liệu LocalStorage bị hỏng định dạng JSON. Hãy sao lưu dữ liệu thô trước khi khôi phục.");
+    }
+    return validateDB(parsed);
   }
 
   // 2. Cấu hình dùng chung cho các trang.
@@ -134,7 +150,7 @@
       updatedAt: new Date().toISOString()
     };
     rows[index] = record;
-    saveDB(db);
+    saveDB(validateDB(db));
     syncRemote("PATCH", name + "/" + encodeURIComponent(old.id), record);
     return record;
   }

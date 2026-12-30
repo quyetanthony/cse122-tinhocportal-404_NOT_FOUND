@@ -21,7 +21,7 @@
     </div>
   </div>
   <div class="card mb-3">
-    <form id="lesson-form">
+    <form id="lesson-form" novalidate>
       <div class="grid grid-2">
         <div class="form-group"><label class="form-label" for="ls-title">Tên bài giảng *</label><input id="ls-title" class="form-control" placeholder="VD: Sử dụng Styles và Mục lục tự động" required /></div>
         <div class="form-group"><label class="form-label" for="ls-chapter">Chương học *</label><select id="ls-chapter" class="form-select"></select></div>
@@ -33,7 +33,10 @@
       </div>
       <div class="form-group"><label class="form-label" for="ls-summary">Tóm tắt ngắn</label><input id="ls-summary" class="form-control" placeholder="Ý chính sinh viên cần nhớ..." /></div>
       <div class="form-group"><label class="form-label" for="ls-content">Nội dung bài giảng</label><textarea id="ls-content" class="form-textarea" rows="3" placeholder="Nội dung hướng dẫn chi tiết..."></textarea></div>
-      <button type="submit" id="ls-submit-btn" class="btn btn-primary">💾 Lưu bài giảng</button>
+      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+        <button type="submit" id="ls-submit-btn" class="btn btn-primary">💾 Lưu bài giảng</button>
+        <button type="button" id="ls-cancel-btn" class="btn btn-secondary" hidden>Hủy sửa</button>
+      </div>
     </form>
   </div>
   <div id="teacher-lesson-list"></div>

@@ -21,7 +21,7 @@
     </div>
   </div>
   <div class="card mb-3">
-    <form id="quiz-manage-form">
+    <form id="quiz-manage-form" novalidate>
       <div class="grid grid-3">
         <div class="form-group"><label class="form-label" for="qm-chapter">Chương học *</label><select id="qm-chapter" class="form-select"></select></div>
         <div class="form-group"><label class="form-label" for="qm-sw">Chủ đề phần mềm</label><select id="qm-sw" class="form-select"><option value="Word">Word</option><option value="Excel">Excel</option><option value="PowerPoint">PowerPoint</option><option value="File Explorer">File Explorer</option><option value="Chrome">Chrome</option><option value="Scratch">Scratch</option></select></div>
@@ -35,7 +35,10 @@
         <div class="form-group"><label class="form-label" for="qm-d">Phương án D</label><input id="qm-d" class="form-control" required /></div>
       </div>
       <div class="form-group"><label class="form-label" for="qm-explain">Giải thích chi tiết khi sinh viên xem đáp án</label><input id="qm-explain" class="form-control" placeholder="Vì sao đáp án này đúng..." required /></div>
-      <button type="submit" class="btn btn-primary">➕ Thêm câu hỏi vào ngân hàng</button>
+      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+        <button type="submit" id="qm-submit-btn" class="btn btn-primary">➕ Thêm câu hỏi vào ngân hàng</button>
+        <button type="button" id="qm-cancel-btn" class="btn btn-secondary" hidden>Hủy sửa</button>
+      </div>
     </form>
   </div>
   <div id="quiz-manage-list"></div>

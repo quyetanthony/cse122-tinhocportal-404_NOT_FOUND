@@ -122,7 +122,20 @@
     overflow-x: auto;
   }
 
-  /* Bảng rộng cuộn ngang trong khung riêng, không tràn toàn trang */
+  /* Bảng rộng cuộn ngang trong khung riêng, không tràn toàn trang và không ép nút dọc */
+  .table-wrap .data-table {
+    min-width: 560px;
+  }
+
+  .data-table .btn {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+
+  .grading-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .task09 #admin-recent-logs .data-table {
     min-width: 560px;
   }
@@ -166,7 +179,17 @@
   }
 
   .hero-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-grid > * {
+    min-width: 0;
+  }
+
+  .hero-card-badges .badge,
+  .hero-pill {
+    max-width: 100%;
+    white-space: normal;
   }
 
   .footer-grid {
@@ -279,6 +302,10 @@
     gap: 0.35rem;
   }
 
+  .grading-controls-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .auth-shell {
     min-height: 0;
     padding: 1rem;
@@ -306,6 +333,13 @@
 
   .task09 .page-header-actions > .btn {
     width: 100%;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
   }
 
   .footer-grid {

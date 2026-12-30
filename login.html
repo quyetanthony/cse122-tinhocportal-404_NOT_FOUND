@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Đăng nhập — TinHocPortal (CSE122)</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap">
@@ -30,15 +30,6 @@
     .auth-card .login-links { margin-bottom: 0; }
     #login-error[hidden] { display: none; }
     #login-error { margin-bottom: 1rem; }
-    @media (max-width: 1280px) {
-      .topbar .public-nav { display: none; }
-    }
-    @media (max-width: 720px) {
-      .topbar-right > a, .topbar .brand-logo > span:last-child { display: none; }
-      .topbar-right { gap: .45rem; }
-      .topbar .role-switcher select { max-width: 42vw; }
-      .auth-shell { grid-template-columns: minmax(0, 1fr); }
-    }
   </style>
 </head>
 <body data-page="login" data-layout="auth" data-role="">

@@ -60,7 +60,13 @@
     function history() {
       const rows = THP.api
         .list("quizAttempts")
-        .filter((row) => row.studentId === student.id && row.status !== "archived")
+        .filter(
+          (row) =>
+            row.studentId != null &&
+            student?.id != null &&
+            String(row.studentId) === String(student.id) &&
+            row.status !== "archived",
+        )
         .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
       const groups = new Map();
       for (const row of rows) {
@@ -73,7 +79,12 @@
       if (!groups.size) box.textContent = "Bạn chưa có lần làm bài nào.";
       for (const group of Array.from(groups.values()).slice(0, 10)) {
         const first = group[0];
-        const q = bank.find((item) => item.id === first.quizId);
+        const q = bank.find(
+          (item) =>
+            item.id != null &&
+            first.quizId != null &&
+            String(item.id) === String(first.quizId),
+        );
         const label = first.title || first.software || (q ? chapterName(q) : "Trắc nghiệm");
         const date = new Date(first.createdAt).toLocaleString("vi-VN");
         const item = document.createElement("article");
@@ -190,7 +201,7 @@
       let saved = 0;
       try {
         const current = THP.auth.getCurrentUser();
-        if (current.id !== student.id || current.role !== "student") {
+        if (String(current.id) !== String(student.id) || current.role !== "student") {
           status.textContent = "Phiên đăng nhập đã thay đổi. Không lưu điểm. Hãy tải lại trang.";
           return;
         }

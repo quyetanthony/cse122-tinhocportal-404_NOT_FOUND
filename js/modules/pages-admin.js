@@ -110,7 +110,9 @@
       const rf = roleFilter?.value || "ALL";
       const q = (searchEl?.value || "").trim().toLowerCase();
       const list = window.THP.api.list("users").filter((u) => {
-        return (rf === "ALL" || u.role === rf) && (!q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q));
+        const nameStr = String(u?.name ?? "").toLowerCase();
+        const emailStr = String(u?.email ?? "").toLowerCase();
+        return (rf === "ALL" || u.role === rf) && (!q || nameStr.includes(q) || emailStr.includes(q));
       });
       if (!list.length) {
         root.textContent = "Không có tài khoản phù hợp với bộ lọc.";
@@ -161,9 +163,13 @@
           const u = window.THP.api.get("users", btn.dataset.toggleU);
           if (!u || isSelf(u)) return;
           const next = u.status === "disabled" ? "active" : "disabled";
-          window.THP.api.update("users", u.id, { status: next });
-          record(next === "disabled" ? "DISABLE_USER" : "ENABLE_USER", u.email, `Cập nhật trạng thái thành ${next}`);
-          toast(next === "disabled" ? `⊘ Đã vô hiệu hóa tài khoản ${u.name}.` : `✓ Đã kích hoạt lại tài khoản ${u.name}.`, "info");
+          try {
+            window.THP.api.update("users", u.id, { status: next });
+            record(next === "disabled" ? "DISABLE_USER" : "ENABLE_USER", u.email, `Cập nhật trạng thái thành ${next}`);
+            toast(next === "disabled" ? `⊘ Đã vô hiệu hóa tài khoản ${u.name}.` : `✓ Đã kích hoạt lại tài khoản ${u.name}.`, "info");
+          } catch (err) {
+            toast(err?.message || "Không thể cập nhật trạng thái tài khoản.", "danger");
+          }
           render();
         });
       });
@@ -182,7 +188,7 @@
       const email = emailEl.value.trim().toLowerCase();
       const duplicate = window.THP.api.list("users").some(u =>
         (editId === null || String(u.id) !== String(editId)) &&
-        u.email.trim().toLowerCase() === email
+        String(u?.email ?? "").trim().toLowerCase() === email
       );
       if (emailOk && duplicate) {
         setFieldError(emailEl, "Email này đã được sử dụng.");
@@ -203,16 +209,20 @@
         studentCode: document.getElementById("au-code").value.trim(),
         className: document.getElementById("au-class").value.trim(),
       };
-      if (editId !== null) {
-        if (!window.THP.api.update("users", editId, payload)) {
-          return toast("Không tìm thấy tài khoản cần sửa.", "warning");
+      try {
+        if (editId !== null) {
+          if (!window.THP.api.update("users", editId, payload)) {
+            return toast("Không tìm thấy tài khoản cần sửa.", "warning");
+          }
+          record("UPDATE_USER", email, "Cập nhật thông tin tài khoản");
+          toast("✓ Đã cập nhật thông tin tài khoản!", "success");
+        } else {
+          window.THP.api.create("users", Object.assign(payload, { status: "active", avatar: payload.name.slice(0, 2).toUpperCase(), password: password.value, bio: "" }));
+          record("CREATE_USER", email, "Thêm người dùng");
+          toast("✓ Đã thêm tài khoản người dùng mới!", "success");
         }
-        record("UPDATE_USER", email, "Cập nhật thông tin tài khoản");
-        toast("✓ Đã cập nhật thông tin tài khoản!", "success");
-      } else {
-        window.THP.api.create("users", Object.assign(payload, { status: "active", avatar: payload.name.slice(0, 2).toUpperCase(), password: password.value, bio: "" }));
-        record("CREATE_USER", email, "Thêm người dùng");
-        toast("✓ Đã thêm tài khoản người dùng mới!", "success");
+      } catch (err) {
+        return toast(err?.message || "Không thể lưu thông tin tài khoản.", "danger");
       }
       resetUserForm();
       roleFilter.value = "ALL";
@@ -359,7 +369,7 @@
       swRoot.innerHTML = `<div class="grid grid-3">${list
         .map(
           (s) => `<div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+            <div class="software-card-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
               ${softwareBadge(s.code || s.name)}
               ${statusBadge(s.status || "active")}
             </div>
@@ -484,103 +494,7 @@
     renderSoftware();
   };
 
-  window.THP.pages["admin-feedback-moderation"] = function () {
-    const root = document.getElementById("mod-feedback-root");
-    const render = () => {
-      let list;
-      try {
-        list = readFeedbacks();
-      } catch {
-        root.textContent = "Không đọc được dữ liệu góp ý.";
-        return;
-      }
-      if (!list.length) {
-        root.textContent = "Chưa có góp ý.";
-        return;
-      }
-      root.innerHTML = list
-        .map(
-          (f) => `<article class="card mb-2">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
-              <div>
-                <div style="display:flex;gap:0.45rem;margin-bottom:0.35rem;">${softwareBadge(f.software)} ${statusBadge(f.status)} <span class="badge badge-neutral">▲ ${Number(f.votes) || 0}</span></div>
-                <h3>${escapeHtml(f.topic)}</h3>
-                <p style="font-size:0.86rem;margin-bottom:0.25rem;">${escapeHtml(f.detail)}</p>
-                <div class="text-muted" style="font-size:0.78rem;">Từ: ${escapeHtml(f.authorName || f.name)} (${escapeHtml(f.email)})</div>
-              </div>
-              <div style="display:flex;gap:0.45rem;">
-                <button class="btn btn-sm btn-success" data-fb-st="${escapeHtml(f.id)}" data-val="approved">✓ Duyệt</button>
-                <button class="btn btn-sm btn-danger" data-fb-st="${escapeHtml(f.id)}" data-val="rejected">✕ Từ chối</button>
-              </div>
-            </div>
-          </article>`
-        )
-        .join("");
-      root.querySelectorAll("[data-fb-st]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          if (localStorage.getItem(feedbackKey) === null) {
-            window.THP.api.update("feedbacks", btn.dataset.fbSt, { status: btn.dataset.val });
-          } else {
-            const items = readFeedbacks();
-            const item = items.find(f => String(f.id) === btn.dataset.fbSt);
-            if (!item) return render();
-            item.status = btn.dataset.val;
-            localStorage.setItem(feedbackKey, JSON.stringify(items));
-          }
-          toast("Đã cập nhật trạng thái duyệt góp ý!", "success");
-          render();
-        });
-      });
-    };
-    render();
-  };
-
-  window.THP.pages["admin-system-reports"] = function () {
-    const root = document.getElementById("sys-report-stats");
-    const db = window.THP.api.getAllData();
-    const entities = ["users", "chapters", "lessons", "practices", "submissions", "quizzes", "softwareTitles", "quizAttempts"];
-    if (root) {
-      root.innerHTML = `<div class="grid grid-4">${entities
-        .map(
-          (e) => `<div class="card stat-card"><div><div class="stat-label mono">${e}</div><div class="stat-value">${(db[e] || []).length}</div><div class="text-muted" style="font-size:0.78rem;">bản ghi trong db.json</div></div><div class="stat-icon">🗄️</div></div>`
-        )
-        .join("")}</div>`;
-    }
-    document.getElementById("btn-export-json")?.addEventListener("click", () => {
-      const blob = new Blob([window.THP.api.exportJson()], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "tinhocportal-db-export.json";
-      a.click();
-      URL.revokeObjectURL(url);
-      toast("📥 Đã xuất tệp tinhocportal-db-export.json!", "success");
-    });
-  };
-
-  window.THP.pages["admin-audit-logs"] = function () {
-    const root = document.getElementById("audit-logs-root");
-    const render = () => {
-      const logs = window.THP.api.list("auditLogs");
-      root.innerHTML = `<div class="table-wrap" tabindex="0"><table class="data-table">
-        <thead><tr><th>Thời gian</th><th>Tác nhân</th><th>Hành động</th><th>Đối tượng</th><th>Chi tiết</th></tr></thead>
-        <tbody>${logs
-          .map(
-            (l) => `<tr><td>${escapeHtml(formatDate(l.createdAt))}</td><td><strong>${escapeHtml(l.actor)}</strong></td><td><span class="badge badge-primary">${escapeHtml(l.action)}</span></td><td class="mono">${escapeHtml(l.target)}</td><td>${escapeHtml(l.detail)}</td></tr>`
-          )
-          .join("")}</tbody>
-      </table></div>`;
-    };
-    document.getElementById("btn-reset-db")?.addEventListener("click", () => {
-      window.THP.api.reset();
-      toast("↻ Đã khôi phục toàn bộ dữ liệu gốc db.json!", "success");
-      render();
-    });
-    render();
-  };
-
-  for (const name of ["admin-dashboard", "admin-user-management", "admin-curriculum-config",
-    "admin-feedback-moderation", "admin-system-reports", "admin-audit-logs"]) {
+  for (const name of ["admin-dashboard", "admin-user-management", "admin-curriculum-config"]) {
     const init = window.THP.pages[name];
     window.THP.pages[name] = function () {
       const main = document.querySelector("main");

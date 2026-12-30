@@ -184,7 +184,7 @@
         <a href="${role === "visitor" ? "login.html" : "profile.html"}" class="btn btn-sm ${
       role === "visitor" ? "btn-primary" : "btn-secondary"
     }">
-          ${role === "visitor" ? "Đăng nhập" : `${escapeHtml(user.avatar || "U")} · ${escapeHtml(user.name.split(" ").slice(-1)[0])}`}
+          ${role === "visitor" ? "Đăng nhập" : `${escapeHtml(user.avatar || "U")} · ${escapeHtml(String(user.name || "Người dùng").trim().split(/\s+/).slice(-1)[0])}`}
         </a>
       </div>
     `;
@@ -347,10 +347,14 @@
     const currentRole = window.THP.auth.getRole();
     if (pageRole && ["student", "teacher", "admin"].includes(pageRole) && currentRole !== pageRole) {
       if (cfg.strictRoleGuard) {
-        window.location.href = `403.html?required=${pageRole}`;
+        window.location.href = `403.html?required=${encodeURIComponent(pageRole)}`;
         return false;
       } else {
-        window.THP.auth.switchRole(pageRole, false);
+        const switched = window.THP.auth.switchRole(pageRole, false);
+        if (!switched || !switched.ok) {
+          window.location.href = `403.html?required=${encodeURIComponent(pageRole)}`;
+          return false;
+        }
       }
     }
 
@@ -507,10 +511,27 @@
       container.before(bar);
     }
 
-    const setState = (st) => {
+    let retryTimer = null;
+    let currentState = "normal";
+
+    const cancelRetry = () => {
+      if (retryTimer !== null) {
+        clearTimeout(retryTimer);
+        retryTimer = null;
+      }
+    };
+
+    const syncButtons = (st) => {
+      currentState = st;
+      bar.dataset.currentState = st;
       bar.querySelectorAll("button").forEach((b) => {
         b.className = `btn btn-sm ${b.dataset.st === st ? "btn-primary" : "btn-secondary"}`;
       });
+    };
+
+    const setState = (st) => {
+      cancelRetry();
+      syncButtons(st);
       if (st === "normal") {
         renderNormalFn();
       } else {
@@ -519,7 +540,10 @@
         if (resetBtn) {
           resetBtn.addEventListener("click", () => {
             setState("loading");
-            setTimeout(() => setState("normal"), 450);
+            retryTimer = setTimeout(() => {
+              retryTimer = null;
+              if (currentState === "loading") setState("normal");
+            }, 450);
           });
         }
       }
@@ -528,6 +552,21 @@
     bar.querySelectorAll("button").forEach((btn) => {
       btn.addEventListener("click", () => setState(btn.dataset.st));
     });
+
+    // Khi người dùng thao tác bộ lọc/tìm kiếm ở thanh .toolbar ngay phía trên, hủy timer cũ và đồng bộ lại trạng thái "Dữ liệu thật"
+    const toolbar = container.parentElement?.querySelector(".toolbar");
+    if (toolbar) {
+      const onFilterActivity = () => {
+        if (currentState !== "normal" || retryTimer !== null) {
+          cancelRetry();
+          syncButtons("normal");
+        }
+      };
+      toolbar.addEventListener("input", onFilterActivity);
+      toolbar.addEventListener("change", onFilterActivity);
+    }
+
+    return { setState, cancelRetry, syncNormal: () => { cancelRetry(); syncButtons("normal"); } };
   }
 
   function setFieldError(input, msg) {
